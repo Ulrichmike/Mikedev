@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
-import { motion } from "motion/react";
 
 import { useModal } from "@/context/ModalContext";
 import { Header } from "@/components/Header";
@@ -25,16 +24,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
     <div className="relative min-h-screen bg-canvas font-sans text-ink antialiased">
       <Background />
       <Header profile={profile} />
-      {/* Transition d'entrée de page : opacité seule (aucun transform,
-          pour ne pas casser les éléments position: fixed) */}
-      <motion.main
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
-        className="relative z-10"
-      >
-        {children}
-      </motion.main>
+      {/* Fondu d'entrée de page en CSS (opacité seule : aucun transform,
+          pour ne pas casser les éléments position: fixed). En CSS plutôt
+          qu'en JS pour ne pas masquer le contenu avant l'hydratation. */}
+      <main className="page-in relative z-10">{children}</main>
       <div className="relative z-10">
         <Footer profile={profile} />
       </div>

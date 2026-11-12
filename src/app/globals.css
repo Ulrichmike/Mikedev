@@ -335,6 +335,47 @@ html.light .aurora {
   color: transparent;
 }
 
+/* Animations d'entrée du hero en CSS pur : elles démarrent au premier
+ * affichage, sans attendre le JavaScript (meilleur LCP). */
+@keyframes word-up {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.reveal-word {
+  display: inline-block;
+  transform: translateY(110%);
+  animation: word-up 0.8s var(--ease-premium) forwards;
+}
+.fade-up {
+  opacity: 0;
+  animation: fade-up 0.7s var(--ease-premium) forwards;
+}
+@keyframes page-in {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.page-in {
+  animation: page-in 0.4s ease-out;
+}
+
 /* Défilement infini */
 @keyframes marquee {
   to {

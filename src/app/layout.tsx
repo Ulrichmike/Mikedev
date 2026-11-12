@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import Script from "next/script";
+import { Analytics } from "@vercel/analytics/next";
 
 import { ThemeProvider } from "@/context/ThemeContext";
 import { ModalProvider } from "@/context/ModalContext";
@@ -54,7 +55,6 @@ export const metadata: Metadata = {
       "I design, engineer and build digital products that solve real-world problems.",
     type: "website",
     locale: "fr_FR",
-    images: [{ url: "/assets/portrait.jpg", alt: "Portrait de Mike Weda" }],
   },
   twitter: {
     card: "summary_large_image",
@@ -88,18 +88,10 @@ export default function RootLayout({
             __html: `
               (function() {
                 try {
-                  var mode = localStorage.getItem('mw_theme_mode') || 'dark';
-                  var accent = localStorage.getItem('mw_theme_accent') || 'amber';
-                  var tone = mode === 'dark'
-                    ? (localStorage.getItem('mw_theme_dark_tone') || 'obsidian')
-                    : (localStorage.getItem('mw_theme_light_tone') || 'alabaster');
-                  var cosmic = localStorage.getItem('mw_cosmic_mode') || 'galaxy';
+                  var mode = localStorage.getItem('mw_theme_mode') === 'light' ? 'light' : 'dark';
                   var root = document.documentElement;
                   root.classList.add(mode);
                   root.setAttribute('data-theme', mode);
-                  root.setAttribute('data-accent', accent);
-                  root.setAttribute('data-tone', tone);
-                  root.setAttribute('data-cosmic', cosmic);
                 } catch (e) {}
               })();
             `,
@@ -110,6 +102,8 @@ export default function RootLayout({
         <ThemeProvider>
           <ModalProvider>{children}</ModalProvider>
         </ThemeProvider>
+        {/* Mesure d'audience (active une fois déployé sur Vercel) */}
+        <Analytics />
       </body>
     </html>
   );

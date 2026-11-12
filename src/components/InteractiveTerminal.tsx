@@ -40,13 +40,13 @@ export function InteractiveTerminal({
       command: "welcome",
       output: (
         <div className="space-y-1 text-zinc-300">
-          <p className="text-amber-300 font-bold">
+          <p className="text-accent font-bold">
             💻 Bienvenue sur le Terminal Interactif de {profile.name}{" "}
             [v2.4.0-prod]
           </p>
           <p className="text-zinc-400 text-xs">
             Tapez{" "}
-            <span className="text-amber-400 font-mono font-bold">help</span>{" "}
+            <span className="text-accent font-mono font-bold">help</span>{" "}
             pour afficher la liste des commandes disponibles.
           </p>
         </div>
@@ -88,35 +88,35 @@ export function InteractiveTerminal({
             <p className="text-zinc-400 mb-2">Commandes disponibles :</p>
             <div className="grid grid-cols-2 gap-x-4 gap-y-1 font-mono">
               <div>
-                <span className="text-amber-400 font-bold">bio</span> :
+                <span className="text-accent font-bold">bio</span> :
                 Présentation synthétique
               </div>
               <div>
-                <span className="text-amber-400 font-bold">skills</span> : Stack
+                <span className="text-accent font-bold">skills</span> : Stack
                 &amp; compétences
               </div>
               <div>
-                <span className="text-amber-400 font-bold">projects</span> :
+                <span className="text-accent font-bold">projects</span> :
                 Liste des projets phares
               </div>
               <div>
-                <span className="text-amber-400 font-bold">contact</span> :
+                <span className="text-accent font-bold">contact</span> :
                 Email &amp; réseaux
               </div>
               <div>
-                <span className="text-amber-400 font-bold">hire</span> :
+                <span className="text-accent font-bold">hire</span> :
                 Déclencher un rendez-vous
               </div>
               <div>
-                <span className="text-amber-400 font-bold">theme</span> :
+                <span className="text-accent font-bold">theme</span> :
                 Alterner mode clair/sombre
               </div>
               <div>
-                <span className="text-amber-400 font-bold">clear</span> :
+                <span className="text-accent font-bold">clear</span> :
                 Nettoyer l&apos;écran
               </div>
               <div>
-                <span className="text-amber-400 font-bold">exit</span> : Fermer
+                <span className="text-accent font-bold">exit</span> : Fermer
                 le terminal
               </div>
             </div>
@@ -141,13 +141,13 @@ export function InteractiveTerminal({
       case "skills":
         outputNode = (
           <div className="space-y-2 text-xs">
-            <p className="text-amber-300 font-bold">
+            <p className="text-accent font-bold">
               Technologies &amp; Compétences :
             </p>
             <div className="space-y-1.5">
               {skillGroups.map((g) => (
                 <p key={g.id} className="font-mono text-[11px] text-zinc-300">
-                  <span className="text-amber-400 font-bold">{g.title}</span>{" "}
+                  <span className="text-accent font-bold">{g.title}</span>{" "}
                   → {g.skills.map((s) => s.name).join(" · ")}
                 </p>
               ))}
@@ -159,10 +159,10 @@ export function InteractiveTerminal({
       case "projects":
         outputNode = (
           <div className="space-y-2 text-xs">
-            <p className="text-amber-300 font-bold">Projets Récents :</p>
+            <p className="text-accent font-bold">Projets Récents :</p>
             <div className="space-y-2">
               {projectsData.map((p) => (
-                <div key={p.slug} className="border-l-2 border-amber-400/40 pl-2">
+                <div key={p.slug} className="border-l-2 border-accent/40 pl-2">
                   <a href={`/projets/${p.slug}`} className="font-bold text-white hover:underline">
                     {p.index} · {p.name}{" "}
                     <span className="text-zinc-500 font-mono text-[10px]">
@@ -185,7 +185,7 @@ export function InteractiveTerminal({
           <div className="space-y-1.5 text-xs font-mono">
             <p>
               <span className="text-zinc-400">Email:</span>{" "}
-              <span className="text-amber-300">{profile.email}</span>
+              <span className="text-accent">{profile.email}</span>
             </p>
             <p>
               <span className="text-zinc-400">GitHub:</span>{" "}
@@ -222,7 +222,7 @@ export function InteractiveTerminal({
         // ✅ Utilise le ThemeContext au lieu de manipuler le DOM en direct
         toggleTheme();
         outputNode = (
-          <p className="text-xs text-amber-300 font-mono">
+          <p className="text-xs text-accent font-mono">
             Thème basculé via le ThemeContext 🎨
           </p>
         );
@@ -243,7 +243,7 @@ export function InteractiveTerminal({
           <div className="text-xs text-rose-400">
             Commande inconnue :{" "}
             <span className="font-mono font-bold">{trimmed}</span>. Tapez{" "}
-            <span className="font-mono text-amber-300">help</span> pour afficher
+            <span className="font-mono text-accent">help</span> pour afficher
             la liste.
           </div>
         );
@@ -291,18 +291,18 @@ export function InteractiveTerminal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`relative flex flex-col rounded-2xl border border-white/20 bg-[#0c0d14] shadow-2xl overflow-hidden font-mono transition-all duration-300 ${
+        className={`relative flex flex-col rounded-2xl border border-white/20 bg-[#0d0d10] shadow-2xl overflow-hidden font-mono transition-all duration-300 ${
           isMaximized ? "w-full h-full" : "w-full max-w-3xl h-[520px]"
         }`}
       >
         {/* Barre de titre du terminal */}
-        <div className="flex items-center justify-between border-b border-white/10 bg-[#161824] px-4 py-3 select-none">
+        <div className="flex items-center justify-between border-b border-white/10 bg-[#1a1a1f] px-4 py-3 select-none">
           <div className="flex items-center gap-2">
             <div className="h-3 w-3 rounded-full bg-rose-500/80" />
             <div className="h-3 w-3 rounded-full bg-amber-500/80" />
             <div className="h-3 w-3 rounded-full bg-emerald-500/80" />
             <span className="ml-2 flex items-center gap-1.5 text-xs text-zinc-300">
-              <TerminalIcon className="h-3.5 w-3.5 text-amber-400" />
+              <TerminalIcon className="h-3.5 w-3.5 text-accent" />
               <span>
                 guest@{profile.name.toLowerCase().replace(/\s+/g, "")}-dev:~
               </span>
@@ -341,7 +341,7 @@ export function InteractiveTerminal({
             <div key={`${idx}-${item.command}`} className="space-y-1.5">
               <div className="flex items-center gap-2 text-xs text-zinc-400">
                 <span className="text-emerald-400">➜</span>
-                <span className="text-amber-400">~</span>
+                <span className="text-accent">~</span>
                 <span className="text-white font-bold">{item.command}</span>
               </div>
               <div className="pl-4">{item.output}</div>
@@ -351,9 +351,9 @@ export function InteractiveTerminal({
         </div>
 
         {/* Ligne de prompt */}
-        <div className="border-t border-white/10 bg-[#0e1018] p-3 flex items-center gap-2 text-xs sm:text-sm">
+        <div className="border-t border-white/10 bg-[#121215] p-3 flex items-center gap-2 text-xs sm:text-sm">
           <span className="text-emerald-400 font-bold">➜</span>
-          <span className="text-amber-400 font-bold">~</span>
+          <span className="text-accent font-bold">~</span>
           <input
             ref={inputRef}
             type="text"

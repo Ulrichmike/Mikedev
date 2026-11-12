@@ -64,16 +64,16 @@ export function ResumeModal({ isOpen, onClose, profile }: ResumeModalProps) {
         initial={{ opacity: 0, scale: 0.95, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        className="relative my-6 w-full max-w-4xl overflow-hidden rounded-3xl border border-black/10 dark:border-white/15 bg-zinc-100 dark:bg-[#0c0e16] shadow-2xl flex flex-col max-h-[92vh]"
+        className="relative my-6 w-full max-w-4xl overflow-hidden rounded-3xl border border-line bg-canvas shadow-2xl flex flex-col max-h-[92vh]"
       >
         {/* Barre de contrôle supérieure (masquée à l'impression) */}
-        <div className="no-print flex items-center justify-between border-b border-black/10 dark:border-white/10 bg-white/90 dark:bg-[#121522]/90 px-5 py-3.5 backdrop-blur-md">
+        <div className="no-print flex items-center justify-between border-b border-line bg-surface/90 px-5 py-3.5 backdrop-blur-md">
           <div className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <h2 className="text-sm font-bold text-zinc-900 dark:text-white">
+            <h2 className="text-sm font-bold text-ink">
               Curriculum Vitae · {profile.name}
             </h2>
-            <span className="hidden sm:inline-block rounded-full bg-black/5 dark:bg-white/5 px-2.5 py-0.5 text-[10px] font-mono text-zinc-500">
+            <span className="hidden sm:inline-block rounded-full bg-surface-2 px-2.5 py-0.5 text-[10px] font-mono text-zinc-500">
               Format A4 Standard
             </span>
           </div>
@@ -92,7 +92,7 @@ export function ResumeModal({ isOpen, onClose, profile }: ResumeModalProps) {
             <button
               type="button"
               onClick={handleCopyEmail}
-              className="hidden sm:flex items-center gap-1.5 rounded-full border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 px-3 py-1.5 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-black/10 dark:hover:bg-white/10"
+              className="hidden sm:flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-3 py-1.5 text-xs font-medium text-ink hover:bg-surface-2"
             >
               <Mail className="h-3.5 w-3.5" />
               <span>{copied ? "Email copié !" : "Copier email"}</span>
@@ -104,7 +104,7 @@ export function ResumeModal({ isOpen, onClose, profile }: ResumeModalProps) {
                 playSound("click");
                 onClose();
               }}
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 text-zinc-500 hover:text-black dark:hover:text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-line bg-surface-2 text-muted hover:text-ink"
               aria-label="Fermer"
             >
               <X className="h-4 w-4" />
@@ -113,7 +113,7 @@ export function ResumeModal({ isOpen, onClose, profile }: ResumeModalProps) {
         </div>
 
         {/* Feuille CV imprimable */}
-        <div className="overflow-y-auto p-4 sm:p-8 flex justify-center bg-zinc-200/50 dark:bg-black/40">
+        <div className="overflow-y-auto p-4 sm:p-8 flex justify-center bg-canvas">
           <div
             id="printable-resume"
             className="w-full max-w-[800px] bg-white text-zinc-900 p-8 sm:p-12 rounded-2xl shadow-xl border border-zinc-200 font-sans print:shadow-none print:border-none print:p-0 print:m-0"
@@ -254,7 +254,7 @@ export function ResumeModal({ isOpen, onClose, profile }: ResumeModalProps) {
         </div>
 
         {/* Pied de modale (no-print) */}
-        <div className="no-print border-t border-black/10 dark:border-white/10 bg-white/90 dark:bg-[#121522]/90 px-6 py-3 flex items-center justify-between text-xs text-zinc-500">
+        <div className="no-print border-t border-line bg-surface/90 px-6 py-3 flex items-center justify-between text-xs text-zinc-500">
           <span>
             💡 Astuce : Utilisez la fonction d&apos;impression de votre
             navigateur pour &quot;Enregistrer au format PDF&quot;.
@@ -262,7 +262,7 @@ export function ResumeModal({ isOpen, onClose, profile }: ResumeModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="text-zinc-700 dark:text-zinc-300 font-semibold hover:underline"
+            className="text-ink font-semibold hover:underline"
           >
             Fermer la fenêtre
           </button>

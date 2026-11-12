@@ -64,36 +64,6 @@ export const initialProfile: UserProfile = {
 };
 
 /* ============================================================
- * BANDEAU DE CRÉDIBILITÉ
- * ============================================================ */
-export const marqueeItems = [
-  "React",
-  "Next.js",
-  "TypeScript",
-  "Tailwind CSS",
-  "Node.js",
-  "Prisma",
-  "Supabase",
-  "PostgreSQL",
-  "Stripe",
-  "Flutterwave",
-  "Fapshi",
-  "Figma",
-  "Motion",
-];
-
-export const marqueeTaglines = [
-  "Product Engineering",
-  "SaaS Development",
-  "EdTech",
-  "Digital Commerce",
-  "Mobility Tech",
-  "Mobile Money & paiements",
-  "UI/UX Design",
-  "Made in Douala",
-];
-
-/* ============================================================
  * SERVICES — ce que je construis
  * ============================================================ */
 export const servicesData: Service[] = [

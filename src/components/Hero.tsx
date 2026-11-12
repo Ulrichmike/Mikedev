@@ -44,12 +44,6 @@ export function Hero({ profile }: { profile: UserProfile }) {
     { value: profile.city, label: profile.country },
   ];
 
-  const fade = (delay: number) => ({
-    initial: reduce ? false : { opacity: 0, y: 16 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.8, ease: EASE, delay },
-  });
-
   return (
     <section id="top" className="relative overflow-hidden pt-36 md:pt-44">
       {/* Fond : halo + trame */}
@@ -58,9 +52,7 @@ export function Hero({ profile }: { profile: UserProfile }) {
       </div>
 
       <div className="mx-auto max-w-6xl px-5 text-center">
-        <motion.div
-          {...fade(0)}
-          className="inline-flex items-center gap-2.5 rounded-full border border-line bg-surface/70 px-3.5 py-1.5 text-xs text-muted backdrop-blur"
+        <div style={{ animationDelay: "0s" }} className="fade-up inline-flex items-center gap-2.5 rounded-full border border-line bg-surface/70 px-3.5 py-1.5 text-xs text-muted backdrop-blur"
         >
           <span className="relative flex h-2 w-2">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
@@ -69,29 +61,27 @@ export function Hero({ profile }: { profile: UserProfile }) {
           <span className="text-ink">{profile.available ? "Disponible" : "En mission"}</span>
           <span className="h-3 w-px bg-line" />
           {profile.title} · {profile.city} <LocalTime className="font-mono" />
-        </motion.div>
+        </div>
 
         <h1 className="mx-auto mt-8 max-w-5xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.05em] sm:text-6xl lg:text-[5.2rem]">
           {[...HEADLINE, ...HIGHLIGHT].map((word, i) => (
             <span key={i} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
-              <motion.span
-                className={`inline-block ${i >= HEADLINE.length ? "text-accent" : ""}`}
-                initial={reduce ? false : { y: "110%" }}
-                animate={{ y: 0 }}
-                transition={{ duration: 0.9, ease: EASE, delay: 0.1 + i * 0.045 }}
+              <span
+                className={`reveal-word ${i >= HEADLINE.length ? "text-accent" : ""}`}
+                style={{ animationDelay: `${0.05 + i * 0.035}s` }}
               >
                 {word}&nbsp;
-              </motion.span>
+              </span>
             </span>
           ))}
         </h1>
 
-        <motion.p {...fade(0.6)} className="mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-muted">
+        <p style={{ animationDelay: "0.25s" }} className="fade-up mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-muted">
           Je conçois et développe des SaaS, des plateformes éducatives, des boutiques en
           ligne et des applications de mobilité — de l&apos;idée au produit en production.
-        </motion.p>
+        </p>
 
-        <motion.div {...fade(0.7)} className="mt-10 flex flex-wrap items-center justify-center gap-3">
+        <div style={{ animationDelay: "0.35s" }} className="fade-up mt-10 flex flex-wrap items-center justify-center gap-3">
           <Link
             href="/#projets"
             className="btn-shine group inline-flex items-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-[15px] font-semibold text-accent-fg shadow-[0_0_40px_-8px] shadow-accent/60 transition-transform hover:scale-[1.03]"
@@ -106,7 +96,7 @@ export function Hero({ profile }: { profile: UserProfile }) {
             Réserver un appel de 30 min
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </Link>
-        </motion.div>
+        </div>
       </div>
 
       {/* Scène : les vrais produits */}
@@ -119,7 +109,11 @@ export function Hero({ profile }: { profile: UserProfile }) {
           className="relative"
         >
           {eventage?.heroVisual && (
-            <Link href="/projets/eventage" aria-label="Étude de cas Eventage" className="block">
+            <Link
+              href="/projets/eventage"
+              aria-label="Étude de cas Eventage"
+              className="block [mask-image:linear-gradient(to_bottom,black_65%,transparent)]"
+            >
               <BrowserFrame src={eventage.heroVisual} full={eventage.fullVisual} alt="Eventage en production" url={eventage.url} sizes="(max-width: 1200px) 100vw, 1100px" preload />
             </Link>
           )}
@@ -145,8 +139,6 @@ export function Hero({ profile }: { profile: UserProfile }) {
             </motion.div>
           )}
         </motion.div>
-        {/* Fondu bas de scène */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -bottom-1 h-40 bg-gradient-to-t from-canvas to-transparent" />
       </div>
 
       {/* Faits réels */}

@@ -30,7 +30,6 @@ export async function generateMetadata({
       title,
       description: project.summary,
       type: "article",
-      images: project.heroVisual ? [{ url: project.heroVisual, alt: title }] : undefined,
     },
   };
 }

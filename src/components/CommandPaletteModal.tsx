@@ -75,14 +75,21 @@ export function CommandPaletteModal({
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
-  // Focus input quand la palette s'ouvre
-  useEffect(() => {
+  // Réinitialise la recherche à chaque ouverture (ajustement pendant le rendu)
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
     if (isOpen) {
       setQuery("");
       setSelectedIndex(0);
-      const t = setTimeout(() => inputRef.current?.focus(), 80);
-      return () => clearTimeout(t);
     }
+  }
+
+  // Focus du champ à l'ouverture
+  useEffect(() => {
+    if (!isOpen) return;
+    const t = setTimeout(() => inputRef.current?.focus(), 80);
+    return () => clearTimeout(t);
   }, [isOpen]);
 
   const handleCopyEmail = async () => {
@@ -323,11 +330,6 @@ export function CommandPaletteModal({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, selectedIndex, filteredCommands, onClose, playSound]);
 
-  // Reset index quand la recherche change
-  useEffect(() => {
-    setSelectedIndex(0);
-  }, [query]);
-
   /* ============================================================
    * RENDU
    * ============================================================ */
@@ -347,30 +349,36 @@ export function CommandPaletteModal({
             exit={{ opacity: 0, scale: 0.96, y: -15 }}
             transition={{ duration: 0.2 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-2xl overflow-hidden rounded-3xl border border-black/10 dark:border-white/15 bg-white dark:bg-[#10131d] shadow-2xl dark:shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12)] flex flex-col max-h-[80vh]"
+            className="relative w-full max-w-2xl overflow-hidden rounded-3xl border border-line bg-surface shadow-2xl shadow-black/40 flex flex-col max-h-[80vh]"
           >
             {/* Barre de recherche */}
-            <div className="flex items-center gap-3 border-b border-black/10 dark:border-white/10 px-5 py-4">
-              <Search className="h-5 w-5 text-zinc-400" />
+            <div className="flex items-center gap-3 border-b border-line px-5 py-4">
+              <Search className="h-5 w-5 text-muted" />
               <input
                 ref={inputRef}
                 type="text"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setSelectedIndex(0);
+                }}
                 placeholder="Tapez une commande, un projet, une technologie..."
-                className="flex-1 bg-transparent text-sm sm:text-base font-medium text-zinc-900 dark:text-white placeholder:text-zinc-400 outline-none"
+                className="flex-1 bg-transparent text-sm sm:text-base font-medium text-ink placeholder:text-muted outline-none focus-visible:outline-none"
               />
               {query ? (
                 <button
                   type="button"
-                  onClick={() => setQuery("")}
+                  onClick={() => {
+                    setQuery("");
+                    setSelectedIndex(0);
+                  }}
                   aria-label="Effacer la recherche"
-                  className="rounded-full p-1 text-zinc-400 hover:text-black dark:hover:text-white"
+                  className="rounded-full p-1 text-muted hover:text-ink"
                 >
                   <X className="h-4 w-4" />
                 </button>
               ) : (
-                <span className="hidden sm:inline-flex items-center gap-1 rounded-md border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 px-2 py-0.5 text-[10px] font-mono text-zinc-400">
+                <span className="hidden sm:inline-flex items-center gap-1 rounded-md border border-line bg-surface-2 px-2 py-0.5 text-[10px] font-mono text-muted">
                   <CommandIcon className="h-3 w-3" />
                   <span>K</span>
                 </span>
@@ -383,9 +391,9 @@ export function CommandPaletteModal({
               className="overflow-y-auto p-2.5 sm:p-3 space-y-1"
             >
               {filteredCommands.length === 0 ? (
-                <div className="py-12 text-center text-sm text-zinc-500">
+                <div className="py-12 text-center text-sm text-muted">
                   <p>Aucun résultat correspondant à « {query} »</p>
-                  <p className="mt-1 text-xs text-zinc-400">
+                  <p className="mt-1 text-xs text-muted">
                     Essayez : Next.js, CV, RDV, Terminal, Thème...
                   </p>
                 </div>
@@ -405,16 +413,16 @@ export function CommandPaletteModal({
                       tabIndex={-1}
                       className={`group flex items-center justify-between gap-3 rounded-2xl px-3.5 py-2.5 text-left cursor-pointer transition-all ${
                         isSelected
-                          ? "bg-black/5 dark:bg-white/10 text-zinc-900 dark:text-white"
-                          : "text-zinc-600 dark:text-zinc-300 hover:bg-black/5 dark:hover:bg-white/5"
+                          ? "bg-surface-2 text-ink"
+                          : "text-muted hover:bg-surface-2/60 hover:text-ink"
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <div
                           className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border transition-colors ${
                             isSelected
-                              ? "border-amber-400/40 bg-amber-400/10 text-amber-500"
-                              : "border-black/5 dark:border-white/5 bg-black/[0.03] dark:bg-white/[0.03] text-zinc-400"
+                              ? "border-accent/40 bg-accent/10 text-accent"
+                              : "border-line bg-canvas/60 text-muted"
                           }`}
                         >
                           <Icon className="h-4 w-4" />
@@ -425,7 +433,7 @@ export function CommandPaletteModal({
                             <span>{cmd.title}</span>
                           </div>
                           {cmd.subtitle && (
-                            <div className="text-[11px] text-zinc-400 truncate">
+                            <div className="text-[11px] text-muted truncate">
                               {cmd.subtitle}
                             </div>
                           )}
@@ -434,12 +442,12 @@ export function CommandPaletteModal({
 
                       <div className="flex items-center gap-2 shrink-0">
                         {cmd.badge && (
-                          <span className="hidden sm:inline-block rounded-md border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 px-2 py-0.5 text-[10px] font-mono text-zinc-500">
+                          <span className="hidden sm:inline-block rounded-md border border-line bg-surface-2 px-2 py-0.5 text-[10px] font-mono text-muted">
                             {cmd.badge}
                           </span>
                         )}
                         {isSelected && (
-                          <span className="text-xs text-amber-500 font-mono flex items-center gap-0.5">
+                          <span className="text-xs text-accent font-mono flex items-center gap-0.5">
                             <span className="hidden sm:inline">Exécuter</span>
                             <ArrowRight className="h-3 w-3" />
                           </span>
@@ -452,13 +460,13 @@ export function CommandPaletteModal({
             </div>
 
             {/* Pied : raccourcis clavier */}
-            <div className="border-t border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.02] px-4 py-2.5 flex items-center justify-between text-[11px] font-mono text-zinc-400">
+            <div className="border-t border-line bg-canvas/40 px-4 py-2.5 flex items-center justify-between text-[11px] font-mono text-muted">
               <div className="flex items-center gap-3">
                 <span>↑↓ Navigation</span>
                 <span>↵ Choisir</span>
                 <span>ESC Quitter</span>
               </div>
-              <span className="text-zinc-500">
+              <span className="text-muted">
                 {filteredCommands.length} action
                 {filteredCommands.length > 1 ? "s" : ""} disponible
                 {filteredCommands.length > 1 ? "s" : ""}

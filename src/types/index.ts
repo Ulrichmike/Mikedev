@@ -167,20 +167,3 @@ export interface Testimonial {
   avatar?: string;
   project?: string;
 }
-
-/* ============================================================
- * THÈME
- * ============================================================ */
-export type ThemeMode = "dark" | "light";
-export type ThemeAccent = "amber" | "emerald" | "purple" | "blue" | "rose";
-export type DarkBgTone = "obsidian" | "midnight" | "graphite";
-export type LightBgTone = "alabaster" | "editorial" | "slate";
-export type CosmicMode = "galaxy" | "matrix" | "deep-space";
-
-export interface ThemeSettings {
-  mode: ThemeMode;
-  accent: ThemeAccent;
-  darkTone: DarkBgTone;
-  lightTone: LightBgTone;
-  cosmicMode?: CosmicMode;
-}

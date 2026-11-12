@@ -102,32 +102,6 @@ const MOTIFS: Record<string, ReactNode> = {
       <rect x="300" y="-20" width="200" height="34" strokeDasharray="6 6" />
     </g>
   ),
-  // Bibliothèque : documents classés, certains verrouillés (abonnement)
-  last: (
-    <g strokeWidth="1.5" opacity="0.55">
-      {Array.from({ length: 4 }).map((_, r) =>
-        Array.from({ length: 6 }).map((__, c) => {
-          const x = 60 + c * 120;
-          const y = 30 + r * 105;
-          const locked = (r + c) % 3 === 0;
-          return (
-            <g key={`${r}-${c}`}>
-              <rect x={x} y={y} width="84" height="84" />
-              <line x1={x + 12} y1={y + 22} x2={x + 60} y2={y + 22} />
-              <line x1={x + 12} y1={y + 36} x2={x + 70} y2={y + 36} />
-              <line x1={x + 12} y1={y + 50} x2={x + 48} y2={y + 50} />
-              {locked && (
-                <g>
-                  <rect x={x + 54} y={y + 58} width="18" height="14" />
-                  <path d={`M${x + 57} ${y + 58} v-5 a6 6 0 0 1 12 0 v5`} />
-                </g>
-              )}
-            </g>
-          );
-        }),
-      )}
-    </g>
-  ),
   // Marque : le slogan comme motif typographique
   "africa-elite-club": (
     <g opacity="0.5" stroke="none" fill="currentColor">
