@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next";
 
 import { ThemeProvider } from "@/context/ThemeContext";
 import { ModalProvider } from "@/context/ModalContext";
+import { Loader } from "@/components/ui/Loader";
 
 import "./globals.css";
 
@@ -90,8 +91,15 @@ export default function RootLayout({
                 try {
                   var mode = localStorage.getItem('mw_theme_mode') === 'light' ? 'light' : 'dark';
                   var root = document.documentElement;
-                  root.classList.add(mode);
+                  root.classList.add(mode, 'js');
                   root.setAttribute('data-theme', mode);
+                  // Écran de chargement : une seule fois par session
+                  if (sessionStorage.getItem('mw_loader_seen')) {
+                    root.setAttribute('data-loader', 'off');
+                  } else {
+                    root.setAttribute('data-loader', 'on');
+                    sessionStorage.setItem('mw_loader_seen', '1');
+                  }
                 } catch (e) {}
               })();
             `,
@@ -99,6 +107,7 @@ export default function RootLayout({
         />
       </head>
       <body className="bg-noise">
+        <Loader />
         <ThemeProvider>
           <ModalProvider>{children}</ModalProvider>
         </ThemeProvider>

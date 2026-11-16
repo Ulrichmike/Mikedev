@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useRouter } from "next/navigation";
+import { scrollToId } from "@/lib/smooth-scroll";
 
 import { GithubIcon, LinkedinIcon } from "@/components/icons/BrandIcons";
 import { useTheme } from "@/context/ThemeContext";
@@ -109,9 +110,7 @@ export function CommandPaletteModal({
   const scrollTo = (id: string) => {
     onClose();
     setTimeout(() => {
-      const el = document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: "smooth" });
-      else router.push(`/#${id}`);
+      if (!scrollToId(id)) router.push(`/#${id}`);
     }, 100);
   };
 
@@ -146,12 +145,12 @@ export function CommandPaletteModal({
       badge: "Section",
     },
     {
-      id: "nav-approche",
+      id: "nav-configurateur",
       category: "Navigation",
-      title: "Ma méthode",
-      subtitle: "De la découverte au lancement",
+      title: "Composer mon projet",
+      subtitle: "Choisissez vos besoins, voyez ce qui existe déjà",
       icon: Compass,
-      action: () => scrollTo("approche"),
+      action: () => scrollTo("configurateur"),
     },
     {
       id: "nav-about",
@@ -337,6 +336,7 @@ export function CommandPaletteModal({
     <AnimatePresence>
       {isOpen && (
         <div
+          data-lenis-prevent
           onClick={onClose}
           className="fixed inset-0 z-50 flex items-start justify-center p-3 sm:p-6 pt-16 sm:pt-24 bg-black/75 backdrop-blur-md overflow-hidden"
           role="dialog"

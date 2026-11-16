@@ -1,20 +1,19 @@
 import { SiteShell } from "@/components/SiteShell";
 import { Hero } from "@/components/Hero";
-import { ProblemsSection } from "@/components/ProblemsSection";
+import { TechStrip } from "@/components/TechStrip";
 import { ProjectsSection } from "@/components/ProjectsSection";
+import { ProjectBuilder } from "@/components/ProjectBuilder";
 import { ServicesSection } from "@/components/ServicesSection";
-import { ApproachSection } from "@/components/ApproachSection";
-import { ExpertiseSection } from "@/components/ExpertiseSection";
 import { AboutSection } from "@/components/AboutSection";
 import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { BookingContactSection } from "@/components/BookingContactSection";
 import { initialProfile } from "@/data/portfolioData";
+import { BRAND } from "@/lib/brand";
 
 /*
- * Récit de la page :
- * qui je suis + mes produits (Hero) → pourquoi (Problèmes) →
- * la preuve (Projets) → ce que je fais pour vous (Services) →
- * comment (Méthode, Stack) → qui (À propos) → on démarre (Contact).
+ * Récit de la page, court et orienté client :
+ * qui je suis (Hero) → la preuve (Projets) → votre projet (Configurateur)
+ * → ce que je fais (Services) → qui (À propos) → on démarre (Contact).
  */
 export default function HomePage() {
   const p = initialProfile;
@@ -22,6 +21,7 @@ export default function HomePage() {
     "@context": "https://schema.org",
     "@type": "Person",
     name: p.name,
+    alternateName: BRAND.full,
     jobTitle: p.title,
     description: p.tagline,
     email: `mailto:${p.email}`,
@@ -40,11 +40,10 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Hero profile={p} />
-      <ProblemsSection />
+      <TechStrip />
       <ProjectsSection />
+      <ProjectBuilder />
       <ServicesSection />
-      <ApproachSection />
-      <ExpertiseSection />
       <AboutSection />
       <TestimonialsSection />
       <BookingContactSection profile={p} />

@@ -15,6 +15,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ProjectCover } from "@/components/ui/ProjectCover";
 import { BrowserFrame, PhoneFrame } from "@/components/ui/Devices";
 import { Tilt } from "@/components/ui/Tilt";
+import { LogoTile, uniqueByLogo } from "@/components/ui/TechLogo";
 import { projectsData, SECTOR_LABELS } from "@/data/projects";
 import type { Project } from "@/types";
 
@@ -44,7 +45,6 @@ export function ProjectsSection() {
               <span className="text-muted">{capitalize(NUMBERS[live] ?? String(live))} déjà en ligne.</span>
             </>
           }
-          intro="Un SaaS événementiel, une plateforme éducative, une marque de mode, un fournisseur B2B et une application de mobilité."
         />
 
         <div ref={ref} className="relative mt-14">
@@ -114,18 +114,22 @@ function ProjectCard({
             </div>
 
             <h3 className="mt-6 text-4xl font-semibold tracking-[-0.04em] md:text-5xl">{project.name}</h3>
-            <p className="mt-2 text-lg text-accent-ink">{project.positioning}</p>
-            <p className="mt-5 leading-relaxed text-muted">{project.summary}</p>
+            <p className="mt-4 max-w-md text-xl leading-snug text-ink/85">{project.short}</p>
 
-            {project.results?.length ? (
-              <ul className="mt-6 hidden space-y-2 text-sm lg:block">
-                {project.results.slice(0, 3).map((r) => (
-                  <li key={r} className="flex gap-2.5">
-                    <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                    <span className="text-ink/85">{r}</span>
-                  </li>
+            {project.stack?.length ? (
+              <div className="mt-8 flex flex-wrap items-center gap-2" aria-label="Technologies">
+                {uniqueByLogo(project.stack).slice(0, 5).map((t) => (
+                  <LogoTile
+                    key={t}
+                    name={t}
+                    size={34}
+                    className="transition-transform duration-300 hover:-translate-y-1 hover:scale-110"
+                  />
                 ))}
-              </ul>
+                {uniqueByLogo(project.stack).length > 5 && (
+                  <span className="text-xs text-muted">+{uniqueByLogo(project.stack).length - 5}</span>
+                )}
+              </div>
             ) : null}
 
             <div className="mt-auto flex flex-wrap gap-3 pt-8">
@@ -143,7 +147,7 @@ function ProjectCard({
                   rel="noreferrer noopener"
                   className="inline-flex items-center gap-2 rounded-xl border border-line px-5 py-3 text-sm font-semibold transition-colors hover:border-ink/30"
                 >
-                  Voir le site
+                  {project.urlLabel ?? "Voir le site"}
                   <ArrowUpRight className="h-4 w-4" />
                 </a>
               )}

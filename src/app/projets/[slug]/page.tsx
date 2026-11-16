@@ -23,12 +23,12 @@ export async function generateMetadata({
   const title = `${project.name} — ${project.positioning}`;
   return {
     title,
-    description: project.summary,
+    description: project.short,
     keywords: project.tags,
     alternates: { canonical: `/projets/${project.slug}` },
     openGraph: {
       title,
-      description: project.summary,
+      description: project.short,
       type: "article",
     },
   };

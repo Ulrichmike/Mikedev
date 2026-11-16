@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
+import { useReducedMotion } from "motion/react";
 
 /**
  * Arrière-plan global, fixe derrière tout le site :
- * - aurores colorées qui dérivent lentement (parallaxe au scroll) ;
+ * - aurores colorées qui dérivent lentement ;
  * - grille fine révélée autour du curseur, comme une lampe-torche ;
  * - halo d'accent sous le curseur.
  * Gère aussi la lueur des bordures de toutes les `.card` au survol
@@ -15,10 +15,6 @@ export function Background() {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
 
-  const { scrollYProgress } = useScroll();
-  const y1 = useTransform(scrollYProgress, [0, 1], ["0%", "-35%"]);
-  const y2 = useTransform(scrollYProgress, [0, 1], ["0%", "25%"]);
-  const y3 = useTransform(scrollYProgress, [0, 1], ["0%", "-15%"]);
 
   useEffect(() => {
     const root = ref.current;
@@ -62,16 +58,10 @@ export function Background() {
 
   return (
     <div ref={ref} aria-hidden="true" className="bg-stage pointer-events-none fixed inset-0 z-0 overflow-hidden">
-      {/* Aurores */}
-      <motion.div style={reduce ? undefined : { y: y1 }} className="absolute inset-0">
-        <div className="aurora aurora-1" />
-      </motion.div>
-      <motion.div style={reduce ? undefined : { y: y2 }} className="absolute inset-0">
-        <div className="aurora aurora-2" />
-      </motion.div>
-      <motion.div style={reduce ? undefined : { y: y3 }} className="absolute inset-0">
-        <div className="aurora aurora-3" />
-      </motion.div>
+      {/* Aurores : dérive 100 % CSS (aucun calcul JS au scroll) */}
+      <div className="aurora aurora-1" />
+      <div className="aurora aurora-2" />
+      <div className="aurora aurora-3" />
 
       {/* Grille : très discrète partout, révélée autour du curseur */}
       <div className="bg-grid absolute inset-0 opacity-[0.35] [mask-image:radial-gradient(ellipse_at_top,black,transparent_75%)]" />

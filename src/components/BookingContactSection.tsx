@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ArrowRight, Check, Copy, Mail, MessageCircle } from "lucide-react";
 
 import { startSteps } from "@/data/portfolioData";
+import { PROJECT_BRIEF_EVENT, PROJECT_TYPES, type ProjectBrief } from "@/lib/events";
 import { Reveal, EASE } from "@/components/ui/Reveal";
 import { LocalTime } from "@/components/ui/LocalTime";
 import { GithubIcon, LinkedinIcon } from "@/components/icons/BrandIcons";
@@ -12,7 +13,6 @@ import type { UserProfile } from "@/types";
 
 type Status = "idle" | "sending" | "success" | "error";
 
-const PROJECT_TYPES = ["SaaS", "App web", "E-commerce", "Site vitrine", "Autre"];
 const CONTACT_PREFS = ["Appel visio (30 min)", "Email", "WhatsApp"];
 
 const field =
@@ -22,12 +22,30 @@ const field =
 export function BookingContactSection({ profile }: { profile: UserProfile }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [projectType, setProjectType] = useState(PROJECT_TYPES[0]);
+  const [projectType, setProjectType] = useState<string>(PROJECT_TYPES[0]);
   const [pref, setPref] = useState(CONTACT_PREFS[0]);
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState(""); // honeypot
   const [status, setStatus] = useState<Status>("idle");
   const [copied, setCopied] = useState(false);
+  const messageRef = useRef<HTMLTextAreaElement>(null);
+
+  // Brief envoyé par le configurateur : type + besoins pré-remplis
+  useEffect(() => {
+    const onBrief = (e: Event) => {
+      const brief = (e as CustomEvent<ProjectBrief>).detail;
+      if ((PROJECT_TYPES as readonly string[]).includes(brief.type)) setProjectType(brief.type);
+      if (brief.message) setMessage(`${brief.message}\n\nMon projet en quelques mots : `);
+      setTimeout(() => {
+        const el = messageRef.current;
+        if (!el) return;
+        el.focus({ preventScroll: true });
+        el.setSelectionRange(el.value.length, el.value.length);
+      }, 900);
+    };
+    window.addEventListener(PROJECT_BRIEF_EVENT, onBrief);
+    return () => window.removeEventListener(PROJECT_BRIEF_EVENT, onBrief);
+  }, []);
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -97,10 +115,7 @@ export function BookingContactSection({ profile }: { profile: UserProfile }) {
                     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/15 font-mono text-sm text-accent">
                       {i + 1}
                     </span>
-                    <span>
-                      <span className="block font-semibold">{s.title}</span>
-                      <span className="mt-0.5 block text-sm text-muted">{s.text}</span>
-                    </span>
+                    <span className="self-center font-semibold">{s.title}</span>
                   </li>
                 ))}
               </ol>
@@ -189,7 +204,7 @@ export function BookingContactSection({ profile }: { profile: UserProfile }) {
 
                     <label className="block">
                       <span className="mb-1.5 block text-sm text-muted">Le projet</span>
-                      <textarea required rows={4} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Le contexte, le problème, ce qui existe déjà…" className={`${field} resize-none`} />
+                      <textarea ref={messageRef} required rows={5} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Le contexte, le problème, ce qui existe déjà…" className={`${field} resize-none`} />
                     </label>
 
                     <fieldset>

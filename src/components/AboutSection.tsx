@@ -38,17 +38,9 @@ export function AboutSection() {
 
           <div className="flex flex-col gap-4">
             <Reveal className="card p-7">
-              {p.bio.map((para, i) => (
-                <p key={i} className={i === 0 ? "text-xl leading-relaxed" : "mt-4 leading-relaxed text-muted"}>
-                  {para}
-                </p>
-              ))}
+              <p className="text-xl leading-relaxed">{p.bio[0]}</p>
             </Reveal>
 
-            <Reveal className="card border-accent/30 bg-[linear-gradient(135deg,color-mix(in_oklab,var(--accent-color)_14%,var(--surface)),var(--surface)_60%)] p-7">
-              <p className="label">Ma philosophie</p>
-              <p className="mt-3 text-lg leading-relaxed">{p.philosophy}</p>
-            </Reveal>
 
             <motion.div
               variants={staggerContainer}
@@ -60,7 +52,6 @@ export function AboutSection() {
               {p.differentiators.map((d) => (
                 <motion.div key={d.title} variants={staggerItem} className="card p-5">
                   <h3 className="font-semibold">{d.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{d.text}</p>
                 </motion.div>
               ))}
             </motion.div>
@@ -74,10 +65,7 @@ export function AboutSection() {
             {journeySteps.map((step, i) => (
               <li key={step.title} className="flex gap-4">
                 <span className="font-mono text-sm text-accent">{step.period ?? String(i + 1).padStart(2, "0")}</span>
-                <span>
-                  <span className="block font-medium">{step.title}</span>
-                  <span className="mt-1 block text-sm text-muted">{step.description}</span>
-                </span>
+                <span className="font-medium">{step.title}</span>
               </li>
             ))}
           </ol>

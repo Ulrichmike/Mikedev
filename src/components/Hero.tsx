@@ -1,157 +1,195 @@
 "use client";
 
 import { useRef } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   motion,
+  useMotionValue,
   useReducedMotion,
   useScroll,
   useSpring,
   useTransform,
 } from "motion/react";
-import { ArrowDown, ArrowRight } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Mail } from "lucide-react";
 
 import { LocalTime } from "@/components/ui/LocalTime";
-import { EASE } from "@/components/ui/Reveal";
-import { BrowserFrame, PhoneFrame } from "@/components/ui/Devices";
-import { getProject, projectsData } from "@/data/projects";
+import { BrandMark } from "@/components/ui/Brand";
+import { GithubIcon, LinkedinIcon } from "@/components/icons/BrandIcons";
 import type { UserProfile } from "@/types";
 
-const HEADLINE = "Je construis des produits numériques qui résolvent de".split(" ");
-const HIGHLIGHT = ["vrais", "problèmes."];
-
+/**
+ * Hero « affiche » (inspiré de jk.nameksociety.com) : le nom en très grand,
+ * le portrait au centre devant le nom, un badge rond qui tourne, le titre
+ * en bas à gauche et les réseaux en bas à droite.
+ * Les entrées sont en CSS (pas d'attente du JavaScript) ; seuls la parallaxe
+ * souris et le scroll utilisent Motion.
+ */
 export function Hero({ profile }: { profile: UserProfile }) {
   const reduce = useReducedMotion();
-  const stageRef = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLElement>(null);
+  const [first, ...rest] = profile.name.toUpperCase().split(" ");
+  const last = rest.join(" ");
 
-  // La scène de produits se redresse et s'avance au scroll
-  const { scrollYProgress } = useScroll({ target: stageRef, offset: ["start end", "center center"] });
-  const smooth = useSpring(scrollYProgress, { stiffness: 90, damping: 25, mass: 0.4 });
-  const rotateX = useTransform(smooth, [0, 1], [24, 0]);
-  const scale = useTransform(smooth, [0, 1], [0.9, 1]);
-  const phoneLeftY = useTransform(smooth, [0, 1], [120, 0]);
-  const phoneRightY = useTransform(smooth, [0, 1], [180, 0]);
+  // Parallaxe souris (portrait et nom bougent en sens opposés)
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const spring = { stiffness: 60, damping: 18, mass: 0.6 };
+  const portraitX = useSpring(useTransform(mx, [-0.5, 0.5], [18, -18]), spring);
+  const portraitY = useSpring(useTransform(my, [-0.5, 0.5], [10, -10]), spring);
+  const nameX = useSpring(useTransform(mx, [-0.5, 0.5], [-14, 14]), spring);
 
-  const eventage = getProject("eventage");
-  const road = getProject("road-alert");
-  const elite = getProject("africa-elite-club");
-  const live = projectsData.filter((p) => p.url).length;
+  // Au scroll : le nom remonte, le portrait s'éloigne doucement
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const nameY = useTransform(scrollYProgress, [0, 1], ["0%", "-35%"]);
+  const portraitScale = useTransform(scrollYProgress, [0, 1], [1, 0.92]);
 
-  const facts = [
-    { value: String(projectsData.length), label: "produits conçus" },
-    { value: String(live), label: "en ligne aujourd'hui" },
-    { value: "4", label: "secteurs : SaaS, EdTech, commerce, mobilité" },
-    { value: profile.city, label: profile.country },
+  const onMove = (e: React.MouseEvent<HTMLElement>) => {
+    if (reduce) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    mx.set((e.clientX - r.left) / r.width - 0.5);
+    my.set((e.clientY - r.top) / r.height - 0.5);
+  };
+
+  const socials = [
+    { href: profile.github, label: "GitHub", Icon: GithubIcon },
+    { href: profile.linkedin, label: "LinkedIn", Icon: LinkedinIcon },
+    { href: `mailto:${profile.email}`, label: "Email", Icon: Mail },
   ];
 
-  return (
-    <section id="top" className="relative overflow-hidden pt-36 md:pt-44">
-      {/* Fond : halo + trame */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="animate-glow absolute left-1/2 top-[-12%] h-[620px] w-[980px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--accent-color)_32%,transparent),transparent)] blur-2xl" />
-      </div>
+  const d = (s: number) => ({ "--d": `${s}s` }) as React.CSSProperties;
 
-      <div className="mx-auto max-w-6xl px-5 text-center">
-        <div style={{ animationDelay: "0s" }} className="fade-up inline-flex items-center gap-2.5 rounded-full border border-line bg-surface/70 px-3.5 py-1.5 text-xs text-muted backdrop-blur"
-        >
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+  return (
+    <section id="top" ref={ref} onMouseMove={onMove} className="relative px-3 pb-4 pt-20 sm:px-4">
+      <div className="relative mx-auto flex min-h-[calc(100svh-6rem)] max-w-[1500px] flex-col overflow-hidden rounded-[2rem] border border-line bg-surface/50 md:rounded-[2.5rem]">
+        {/* Halo ambre derrière le portrait */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 left-1/2 h-[70%] w-[60%] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--accent-color)_30%,transparent),transparent)]"
+        />
+
+        {/* Bandeau haut de carte */}
+        <div className="relative z-20 flex items-center justify-between gap-4 px-5 pt-5 md:px-8 md:pt-7">
+          <span
+            style={d(0)}
+            className="fade-up inline-flex items-center gap-2 rounded-full border border-line bg-canvas/60 px-3.5 py-1.5 text-xs backdrop-blur"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+            </span>
+            {profile.available ? "Disponible pour de nouveaux projets" : "En mission"}
           </span>
-          <span className="text-ink">{profile.available ? "Disponible" : "En mission"}</span>
-          <span className="h-3 w-px bg-line" />
-          {profile.title} · {profile.city} <LocalTime className="font-mono" />
+          <span style={d(0.05)} className="fade-up hidden font-mono text-xs text-muted sm:block">
+            {profile.city} · <LocalTime /> {profile.timezoneLabel}
+          </span>
         </div>
 
-        <h1 className="mx-auto mt-8 max-w-5xl text-[2.6rem] font-semibold leading-[1.02] tracking-[-0.05em] sm:text-6xl lg:text-[5.2rem]">
-          {[...HEADLINE, ...HIGHLIGHT].map((word, i) => (
-            <span key={i} className="inline-block overflow-hidden pb-[0.08em] align-bottom">
-              <span
-                className={`reveal-word ${i >= HEADLINE.length ? "text-accent" : ""}`}
-                style={{ animationDelay: `${0.05 + i * 0.035}s` }}
-              >
-                {word}&nbsp;
-              </span>
+        {/* Nom géant : prénom en contour, nom plein */}
+        <motion.h1
+          aria-label={`${profile.name} — ${profile.title}`}
+          style={reduce ? undefined : { x: nameX, y: nameY }}
+          className="pointer-events-none relative z-20 mt-6 select-none whitespace-nowrap text-center text-[clamp(3.2rem,15vw,15rem)] font-bold leading-[0.85] tracking-[-0.04em] md:mt-8"
+        >
+          {[first, last].map((word, wi) => (
+            <span key={word} aria-hidden="true" className={wi === 0 ? "text-outline" : "text-ink"}>
+              {word.split("").map((ch, ci) => (
+                <span key={ci} className="inline-block overflow-hidden align-bottom">
+                  <span className="reveal-word" style={d(0.05 + (wi * 4 + ci) * 0.05)}>
+                    {ch}
+                  </span>
+                </span>
+              ))}
+              {wi === 0 && " "}
             </span>
           ))}
-        </h1>
+        </motion.h1>
 
-        <p style={{ animationDelay: "0.25s" }} className="fade-up mx-auto mt-7 max-w-2xl text-lg leading-relaxed text-muted">
-          Je conçois et développe des SaaS, des plateformes éducatives, des boutiques en
-          ligne et des applications de mobilité — de l&apos;idée au produit en production.
-        </p>
-
-        <div style={{ animationDelay: "0.35s" }} className="fade-up mt-10 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            href="/#projets"
-            className="btn-shine group inline-flex items-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-[15px] font-semibold text-accent-fg shadow-[0_0_40px_-8px] shadow-accent/60 transition-transform hover:scale-[1.03]"
-          >
-            Voir mes projets
-            <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
-          </Link>
-          <Link
-            href="/#contact"
-            className="group inline-flex items-center gap-2 rounded-xl border border-line bg-surface/60 px-6 py-3.5 text-[15px] font-semibold backdrop-blur transition-colors hover:border-ink/30"
-          >
-            Réserver un appel de 30 min
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-          </Link>
-        </div>
-      </div>
-
-      {/* Scène : les vrais produits */}
-      <div ref={stageRef} className="relative mx-auto mt-20 max-w-6xl px-5 [perspective:1600px] md:mt-24">
+        {/* Portrait au centre, devant le nom */}
         <motion.div
-          initial={reduce ? false : { opacity: 0, y: 60 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.2, ease: EASE, delay: 0.5 }}
-          style={reduce ? undefined : { rotateX, scale, transformOrigin: "center top" }}
-          className="relative"
+          style={reduce ? undefined : { x: portraitX, y: portraitY, scale: portraitScale }}
+          className="pointer-events-none relative z-10 mx-auto -mt-6 h-[360px] w-[88%] md:absolute md:inset-x-0 md:bottom-0 md:mt-0 md:h-[80%] md:w-[min(600px,82vw)]"
         >
-          {eventage?.heroVisual && (
-            <Link
-              href="/projets/eventage"
-              aria-label="Étude de cas Eventage"
-              className="block [mask-image:linear-gradient(to_bottom,black_65%,transparent)]"
-            >
-              <BrowserFrame src={eventage.heroVisual} full={eventage.fullVisual} alt="Eventage en production" url={eventage.url} sizes="(max-width: 1200px) 100vw, 1100px" preload />
-            </Link>
-          )}
-
-          {road && (
-            <motion.div
-              style={reduce ? undefined : { y: phoneLeftY }}
-              className="absolute -bottom-10 -left-2 hidden w-[19%] md:block lg:-left-10"
-            >
-              <Link href="/projets/road-alert" aria-label="Étude de cas Road Alert">
-                <PhoneFrame src="/projects/motoalert/home-mobile.webp" alt="Road Alert sur mobile" />
-              </Link>
-            </motion.div>
-          )}
-          {elite && (
-            <motion.div
-              style={reduce ? undefined : { y: phoneRightY }}
-              className="absolute -bottom-16 -right-2 hidden w-[19%] md:block lg:-right-10"
-            >
-              <Link href="/projets/africa-elite-club" aria-label="Étude de cas Africa Elite Club">
-                <PhoneFrame src="/projects/africa-elite-club/home-mobile.webp" alt="Africa Elite Club sur mobile" />
-              </Link>
-            </motion.div>
-          )}
+          <div style={d(0.35)} className="fade-up group pointer-events-auto relative h-full w-full">
+            <Image
+              src={profile.avatarUrl}
+              alt={`Portrait de ${profile.name}`}
+              fill
+              preload
+              sizes="(max-width: 768px) 82vw, 560px"
+              className="portrait-fade object-cover object-top grayscale transition-[filter] duration-700 group-hover:grayscale-0"
+            />
+          </div>
         </motion.div>
-      </div>
 
-      {/* Faits réels */}
-      <div className="relative mx-auto mt-16 max-w-6xl px-5">
-        <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-4">
-          {facts.map((f) => (
-            <div key={f.label} className="group bg-canvas px-6 py-6 transition-colors duration-300 hover:bg-surface">
-              <dt className="sr-only">{f.label}</dt>
-              <dd className="text-3xl font-semibold tracking-[-0.03em] transition-colors duration-300 group-hover:text-accent">{f.value}</dd>
-              <dd className="mt-1 text-sm text-muted">{f.label}</dd>
+        {/* Badge rond qui tourne */}
+        <div
+          style={d(0.6)}
+          className="fade-up absolute right-[8%] top-[34%] z-20 hidden h-28 w-28 md:block lg:right-[18%] lg:top-[38%]"
+        >
+          <svg viewBox="0 0 100 100" className="animate-spin-slow h-full w-full text-ink" aria-hidden="true">
+            <defs>
+              <path id="badge-circle" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
+            </defs>
+            <text className="fill-current font-mono text-[9.5px] uppercase tracking-[0.32em]">
+              <textPath href="#badge-circle">{profile.title} · {profile.city} ·</textPath>
+            </text>
+          </svg>
+          <span className="absolute inset-0 m-auto h-11 w-11">
+            <BrandMark size={44} blink />
+          </span>
+        </div>
+
+        {/* Bas gauche : titre + actions */}
+        <div className="relative z-20 -mt-10 flex flex-col gap-8 px-5 pb-6 md:mt-auto md:flex-row md:items-end md:justify-between md:px-8 md:pb-8">
+          <div className="max-w-sm">
+            <p style={d(0.5)} className="fade-up label">
+              {profile.domains[0]} · {profile.domains[1]}
+            </p>
+            <p style={d(0.55)} className="fade-up mt-3 text-3xl font-semibold tracking-[-0.03em] md:text-4xl">
+              {profile.title}
+            </p>
+            <p style={d(0.6)} className="fade-up mt-3 text-[15px] leading-relaxed text-muted">
+              Je conçois et développe des produits numériques qui résolvent de vrais problèmes, de
+              l&apos;idée à la mise en production.
+            </p>
+            <div style={d(0.7)} className="fade-up mt-6 flex flex-wrap gap-3">
+              <Link
+                href="/#configurateur"
+                className="btn-shine group inline-flex items-center gap-2 rounded-full bg-ink py-3 pl-5 pr-2 text-sm font-semibold text-canvas"
+              >
+                Composer mon projet
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent text-accent-fg transition-transform duration-500 group-hover:rotate-45">
+                  <ArrowUpRight className="h-4 w-4" />
+                </span>
+              </Link>
+              <Link
+                href="/#projets"
+                className="group inline-flex items-center gap-2 rounded-full border border-line bg-canvas/60 px-5 py-3 text-sm font-semibold backdrop-blur"
+              >
+                Mes projets
+                <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
+              </Link>
             </div>
-          ))}
-        </dl>
+          </div>
+
+          {/* Bas droite : réseaux en pastilles décalées */}
+          <ul className="hidden flex-col items-end gap-3 md:flex">
+            {socials.map(({ href, label, Icon }, i) => (
+              <li key={label} style={{ ...d(0.75 + i * 0.07), marginRight: `${(i % 2) * 22}px` }} className="fade-up">
+                <a
+                  href={href}
+                  target={href.startsWith("mailto") ? undefined : "_blank"}
+                  rel="noreferrer noopener"
+                  className="inline-flex items-center gap-2 rounded-full border border-line bg-canvas/70 px-4 py-2 text-sm font-medium backdrop-blur transition-all hover:-translate-x-1 hover:border-accent/60 hover:text-accent"
+                >
+                  <Icon className="h-4 w-4" />
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </section>
   );

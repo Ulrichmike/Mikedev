@@ -5,26 +5,20 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check } from "lucide-react";
 
-import { processSteps } from "@/data/portfolioData";
 import { SECTOR_LABELS, STATUS_LABELS } from "@/data/projects";
 import { ProjectCover } from "@/components/ui/ProjectCover";
 import { BrowserFrame, PhoneFrame } from "@/components/ui/Devices";
-import { Reveal, EASE, staggerContainer, staggerItem } from "@/components/ui/Reveal";
+import { Reveal, EASE } from "@/components/ui/Reveal";
 import { Gallery } from "./Gallery";
+import { TechChip } from "@/components/ui/TechLogo";
 import type { Project } from "@/types";
 
 const IS_DEV = process.env.NODE_ENV !== "production";
 
-function Block({ label, title, children }: { label: string; title: string; children: React.ReactNode }) {
-  return (
-    <Reveal className="card p-7 md:p-9">
-      <p className="label">{label}</p>
-      <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em]">{title}</h2>
-      <div className="mt-5">{children}</div>
-    </Reveal>
-  );
-}
-
+/**
+ * Étude de cas courte : une phrase, le produit en images, le problème et
+ * la solution en une ligne chacun, ce qui est livré, puis un appel à l'action.
+ */
 export function CaseStudyView({ project, next }: { project: Project; next: Project }) {
   const reduce = useReducedMotion();
   const mobile = project.visuals.find((v) => v.kind === "mobile" && v.src)?.src;
@@ -32,21 +26,11 @@ export function CaseStudyView({ project, next }: { project: Project; next: Proje
   const meta = [
     { label: "Secteur", value: SECTOR_LABELS[project.sector] },
     { label: "Statut", value: project.status && STATUS_LABELS[project.status] },
-    { label: "Rôle", value: project.role?.join(", ") },
     { label: "Pour", value: project.audience },
     { label: "Année", value: project.year },
   ].filter((m): m is { label: string; value: string } => Boolean(m.value));
 
-  const steps = project.process ? processSteps.filter((s) => project.process!.includes(s.id)) : [];
-
-  const gaps = [
-    !project.year && "Année",
-    !project.role?.length && "Rôle personnel",
-    !project.process?.length && "Étapes de processus réalisées",
-    !project.architecture?.length && "Architecture technique",
-    !project.heroVisual && "Visuel principal (heroVisual)",
-    project.visuals.some((v) => !v.src) && `${project.visuals.filter((v) => !v.src).length} capture(s) à fournir`,
-  ].filter(Boolean) as string[];
+  const missing = project.visuals.filter((v) => !v.src).length;
 
   const fade = (delay: number) => ({
     initial: reduce ? false : { opacity: 0, y: 16 },
@@ -86,14 +70,11 @@ export function CaseStudyView({ project, next }: { project: Project; next: Proje
         >
           {project.name}
         </motion.h1>
-        <motion.p {...fade(0.15)} className="mt-3 text-xl text-accent-ink">
-          {project.positioning}
-        </motion.p>
-        <motion.p {...fade(0.2)} className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
-          {project.summary}
+        <motion.p {...fade(0.15)} className="mt-5 max-w-2xl text-xl leading-snug text-ink/85 sm:text-2xl">
+          {project.short}
         </motion.p>
 
-        <motion.div {...fade(0.25)} className="mt-8 flex flex-wrap gap-3">
+        <motion.div {...fade(0.2)} className="mt-8 flex flex-wrap gap-3">
           {project.url && (
             <a
               href={project.url}
@@ -101,11 +82,11 @@ export function CaseStudyView({ project, next }: { project: Project; next: Proje
               rel="noreferrer noopener"
               className="btn-shine inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-semibold text-accent-fg shadow-[0_0_40px_-10px] shadow-accent/60 transition-transform hover:scale-[1.03]"
             >
-              Visiter le site en ligne <ArrowUpRight className="h-4 w-4" />
+              {project.urlLabel ?? "Visiter le site"} <ArrowUpRight className="h-4 w-4" />
             </a>
           )}
           <Link
-            href="/#contact"
+            href="/#configurateur"
             className="inline-flex items-center gap-2 rounded-xl border border-line bg-surface px-5 py-3 text-sm font-semibold transition-colors hover:border-ink/30"
           >
             Un projet similaire ? <ArrowRight className="h-4 w-4" />
@@ -116,8 +97,8 @@ export function CaseStudyView({ project, next }: { project: Project; next: Proje
         <motion.div
           initial={reduce ? false : { opacity: 0, y: 50 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1.1, ease: EASE, delay: 0.3 }}
-          className="relative mt-16"
+          transition={{ duration: 1.1, ease: EASE, delay: 0.25 }}
+          className="relative mt-14"
         >
           {project.heroVisual ? (
             <>
@@ -135,58 +116,40 @@ export function CaseStudyView({ project, next }: { project: Project; next: Proje
           )}
         </motion.div>
 
-        {/* Fiche */}
-        <motion.dl
-          variants={staggerContainer}
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true }}
-          className="mt-20 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line md:grid-cols-5"
-        >
+        {/* Fiche courte */}
+        <dl className="mt-20 flex flex-wrap gap-x-10 gap-y-4 border-y border-line py-5">
           {meta.map((m) => (
-            <motion.div key={m.label} variants={staggerItem} className="bg-canvas p-5">
+            <div key={m.label}>
               <dt className="label">{m.label}</dt>
-              <dd className="mt-1.5 text-sm">{m.value}</dd>
-            </motion.div>
+              <dd className="mt-1 text-sm">{m.value}</dd>
+            </div>
           ))}
-        </motion.dl>
+        </dl>
 
-        {IS_DEV && gaps.length > 0 && (
-          <div className="mt-6 rounded-2xl border border-dashed border-accent/50 bg-accent/5 p-5 text-sm">
-            <p className="font-semibold text-accent-ink">À compléter dans src/data/projects.ts (visible en dev seulement)</p>
-            <p className="mt-1 text-muted">{gaps.join(" · ")}</p>
-          </div>
+        {IS_DEV && missing > 0 && (
+          <p className="mt-4 rounded-xl border border-dashed border-accent/50 bg-accent/5 p-4 text-sm text-muted">
+            Dev : {missing} capture(s) à fournir dans src/data/projects.ts
+          </p>
         )}
 
-        {/* Problème / Vision */}
-        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Block label="Le problème" title="Pourquoi ce projet">
-            <div className="space-y-4 leading-relaxed text-ink/85">
-              {project.problem.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-            </div>
-          </Block>
-          <Block label="La vision" title="La solution imaginée">
-            <ul className="space-y-3">
-              {project.vision.map((v) => (
-                <li key={v} className="flex gap-3 leading-relaxed text-ink/85">
-                  <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                  {v}
-                </li>
-              ))}
-            </ul>
-          </Block>
+        {/* Problème → solution, une ligne chacun */}
+        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <Reveal className="card p-7">
+            <p className="label">Le problème</p>
+            <p className="mt-3 text-lg leading-relaxed">{project.problem[0]}</p>
+          </Reveal>
+          <Reveal delay={0.08} className="card border-accent/30 p-7">
+            <p className="label">La solution</p>
+            <p className="mt-3 text-lg leading-relaxed">{project.vision[0]}</p>
+          </Reveal>
         </div>
 
-        {/* Ce qui a été livré */}
+        {/* Livré */}
         {project.results && project.results.length > 0 && (
-          <Reveal className="card mt-4 border-accent/30 bg-[linear-gradient(135deg,color-mix(in_oklab,var(--accent-color)_12%,var(--surface)),var(--surface)_55%)] p-7 md:p-9">
-            <p className="label">Résultat</p>
-            <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em]">Ce qui est en ligne aujourd&apos;hui</h2>
-            <ul className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-              {project.results.map((r) => (
-                <li key={r} className="flex gap-3">
+          <Reveal className="mt-4">
+            <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              {project.results.slice(0, 4).map((r) => (
+                <li key={r} className="flex gap-3 rounded-2xl border border-line bg-surface/60 p-4">
                   <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-accent/20 text-accent">
                     <Check className="h-3.5 w-3.5" />
                   </span>
@@ -198,95 +161,67 @@ export function CaseStudyView({ project, next }: { project: Project; next: Proje
         )}
 
         {/* Galerie */}
-        {(IS_DEV || project.visuals.some((v) => v.src)) && (
+        {project.visuals.some((v) => v.src) && (
           <section className="mt-20">
             <Reveal>
-              <p className="label">Galerie</p>
-              <h2 className="mb-8 mt-2 text-3xl font-semibold tracking-[-0.03em]">Le produit en images</h2>
+              <h2 className="mb-8 text-3xl font-semibold tracking-[-0.03em]">En images</h2>
             </Reveal>
             <Gallery project={project} />
           </section>
         )}
 
-        {/* Fonctionnalités */}
-        <section className="mt-20">
+        {/* Fonctionnalités + stack, en pastilles */}
+        <div className="mt-20 grid grid-cols-1 gap-10 md:grid-cols-[1.3fr_1fr]">
           <Reveal>
-            <p className="label">Fonctionnalités</p>
-            <h2 className="mt-2 text-3xl font-semibold tracking-[-0.03em]">Ce que fait le produit</h2>
-          </Reveal>
-          <motion.ul
-            variants={staggerContainer}
-            initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, margin: "-60px" }}
-            className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
-          >
-            {project.features.map((f, i) => (
-              <motion.li key={f.title} variants={staggerItem} className="card p-5">
-                <span className="font-mono text-xs text-accent">{String(i + 1).padStart(2, "0")}</span>
-                <p className="mt-2 font-semibold">{f.title}</p>
-                {f.description && <p className="mt-1 text-sm text-muted">{f.description}</p>}
-              </motion.li>
-            ))}
-          </motion.ul>
-        </section>
-
-        {/* Stack, processus, architecture */}
-        <div className="mt-20 grid grid-cols-1 gap-4 md:grid-cols-2">
-          {project.stack?.length ? (
-            <Block label="Stack" title="Technologies utilisées">
-              <ul className="flex flex-wrap gap-2">
-                {project.stack.map((t) => (
-                  <li key={t} className="rounded-lg border border-line bg-canvas/50 px-3 py-1.5 text-sm">
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            </Block>
-          ) : null}
-          <Block label="Ce projet démontre" title="Ce que ça dit de mon travail">
-            <ul className="space-y-2.5">
-              {project.demonstrates.map((d) => (
-                <li key={d} className="flex gap-3 text-ink/85">
-                  <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                  {d}
+            <h2 className="text-2xl font-semibold tracking-[-0.03em]">Fonctionnalités</h2>
+            <ul className="mt-5 flex flex-wrap gap-2">
+              {project.features.map((f) => (
+                <li key={f.title} className="rounded-xl border border-line bg-surface px-3.5 py-2 text-sm">
+                  {f.title}
                 </li>
               ))}
             </ul>
-          </Block>
-          {steps.length > 0 && (
-            <Block label="Processus" title="Comment j'ai travaillé">
-              <ol className="space-y-2">
-                {steps.map((s) => (
-                  <li key={s.id}>
-                    <span className="font-semibold">{s.title}</span>
-                    <span className="text-muted"> — {s.text}</span>
+          </Reveal>
+          {project.stack?.length ? (
+            <Reveal delay={0.08}>
+              <h2 className="text-2xl font-semibold tracking-[-0.03em]">Technologies</h2>
+              <ul className="mt-5 flex flex-wrap gap-2">
+                {project.stack.map((t) => (
+                  <li key={t}>
+                    <TechChip name={t} />
                   </li>
                 ))}
-              </ol>
-            </Block>
-          )}
-          {project.architecture?.length ? (
-            <Block label="Architecture" title="Sous le capot">
-              <dl className="space-y-2">
-                {project.architecture.map((a) => (
-                  <div key={a.layer}>
-                    <dt className="font-semibold">{a.layer}</dt>
-                    <dd className="text-muted">{a.detail}</dd>
-                  </div>
-                ))}
-              </dl>
-            </Block>
+              </ul>
+            </Reveal>
           ) : null}
         </div>
 
+        {/* Appel à l'action */}
+        <Reveal className="relative mt-20 overflow-hidden rounded-[2rem] bg-accent px-7 py-10 text-accent-fg md:px-12 md:py-14">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-white/25 blur-3xl" />
+          <div className="relative flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <p className="text-3xl font-semibold leading-tight tracking-[-0.04em] md:text-4xl">
+              Vous voulez un produit comme {project.name} ?
+            </p>
+            <Link
+              href="/#configurateur"
+              className="group inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-black/90 py-3 pl-5 pr-2 text-sm font-semibold text-white md:self-auto"
+            >
+              Composer mon projet
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-accent text-accent-fg transition-transform duration-500 group-hover:rotate-45">
+                <ArrowUpRight className="h-4 w-4" />
+              </span>
+            </Link>
+          </div>
+        </Reveal>
+
         {/* Projet suivant */}
-        <Link href={`/projets/${next.slug}`} className="card group mt-20 block overflow-hidden">
+        <Link href={`/projets/${next.slug}`} className="card group mt-6 block overflow-hidden">
           <div className="flex items-center justify-between gap-6 p-7 md:p-9">
             <div>
               <p className="label">Projet suivant</p>
               <p className="mt-2 text-3xl font-semibold tracking-[-0.04em] md:text-4xl">{next.name}</p>
-              <p className="mt-1 text-muted">{next.positioning}</p>
+              <p className="mt-1 text-muted">{next.short}</p>
             </div>
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent text-accent-fg transition-transform duration-500 group-hover:rotate-[-45deg]">
               <ArrowRight className="h-5 w-5" />

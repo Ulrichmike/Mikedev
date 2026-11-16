@@ -6,6 +6,10 @@ import { useModal } from "@/context/ModalContext";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Background } from "@/components/ui/Background";
+import { SmoothScroll } from "@/components/ui/SmoothScroll";
+import { RevealObserver } from "@/components/ui/RevealObserver";
+import { siWhatsapp } from "simple-icons";
+import { LogoSprite } from "@/components/ui/TechLogo";
 
 /** Structure commune à toutes les pages (accueil + études de cas). */
 export function SiteShell({ children }: { children: ReactNode }) {
@@ -22,6 +26,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="relative min-h-screen bg-canvas font-sans text-ink antialiased">
+      <SmoothScroll />
+      <RevealObserver />
+      <LogoSprite />
       <Background />
       <Header profile={profile} />
       {/* Fondu d'entrée de page en CSS (opacité seule : aucun transform,
@@ -31,6 +38,21 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <div className="relative z-10">
         <Footer profile={profile} />
       </div>
+
+      {/* Bouton WhatsApp flottant (affiché dès qu'un numéro est renseigné) */}
+      {profile.whatsapp && (
+        <a
+          href={`https://wa.me/${profile.whatsapp}`}
+          target="_blank"
+          rel="noreferrer noopener"
+          aria-label="Écrire sur WhatsApp"
+          className="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_10px_30px_-8px_rgba(37,211,102,0.7)] transition-transform hover:scale-110"
+        >
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
+            <path d={siWhatsapp.path} />
+          </svg>
+        </a>
+      )}
     </div>
   );
 }

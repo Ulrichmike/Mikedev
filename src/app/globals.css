@@ -60,7 +60,7 @@ html.light {
  * BASE
  * ============================================================ */
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: smooth; /* repli sans JS ; Lenis prend le relais */
   scroll-padding-top: 5rem;
   -webkit-tap-highlight-color: transparent;
 }
@@ -205,8 +205,7 @@ body {
 .aurora {
   position: absolute;
   border-radius: 9999px;
-  filter: blur(90px);
-  opacity: 0.22;
+  opacity: 0.2;
   will-change: transform;
 }
 html.light .aurora {
@@ -217,7 +216,7 @@ html.light .aurora {
   height: 55vw;
   left: -10vw;
   top: -15vw;
-  background: radial-gradient(closest-side, var(--accent-color), transparent);
+  background: radial-gradient(closest-side, var(--accent-color), transparent 70%);
   animation: drift-1 26s ease-in-out infinite alternate;
 }
 .aurora-2 {
@@ -225,15 +224,15 @@ html.light .aurora {
   height: 45vw;
   right: -12vw;
   top: 30vh;
-  background: radial-gradient(closest-side, #6d5bff, transparent);
+  background: radial-gradient(closest-side, #6d5bff, transparent 70%);
   animation: drift-2 32s ease-in-out infinite alternate;
 }
 .aurora-3 {
   width: 40vw;
   height: 40vw;
   left: 25vw;
-  top: 110vh;
-  background: radial-gradient(closest-side, #12b3a0, transparent);
+  top: 55vh;
+  background: radial-gradient(closest-side, #12b3a0, transparent 70%);
   animation: drift-3 38s ease-in-out infinite alternate;
 }
 @keyframes drift-1 {
@@ -359,10 +358,76 @@ html.light .aurora {
   display: inline-block;
   transform: translateY(110%);
   animation: word-up 0.8s var(--ease-premium) forwards;
+  animation-delay: calc(var(--d, 0s) + var(--intro, 0s));
 }
 .fade-up {
   opacity: 0;
   animation: fade-up 0.7s var(--ease-premium) forwards;
+  animation-delay: calc(var(--d, 0s) + var(--intro, 0s));
+}
+
+/* ============================================================
+ * ÉCRAN DE CHARGEMENT (<Loader />)
+ * ============================================================ */
+html[data-loader="on"] {
+  --intro: 0.85s; /* les animations du hero attendent le lever du rideau */
+}
+html:not([data-loader="on"]) .loader {
+  display: none;
+}
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: var(--paper);
+  pointer-events: none;
+  animation: loader-out 0.6s cubic-bezier(0.76, 0, 0.24, 1) 0.7s forwards;
+}
+.loader-mark {
+  opacity: 0;
+  transform: scale(0.4) rotate(-20deg);
+  animation: loader-mark 0.5s var(--ease-premium) forwards;
+  box-shadow: 0 0 60px -10px var(--accent-color);
+}
+.loader-letter {
+  display: inline-block;
+  transform: translateY(110%);
+  animation: word-up 0.6s var(--ease-premium) forwards;
+}
+.loader-caption {
+  opacity: 0;
+  animation: fade-up 0.5s var(--ease-premium) 0.3s forwards;
+}
+.loader-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 100%;
+  background: var(--accent-color);
+  box-shadow: 0 0 16px var(--accent-color);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: loader-bar 0.7s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+@keyframes loader-mark {
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0);
+  }
+}
+@keyframes loader-bar {
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes loader-out {
+  to {
+    clip-path: inset(0 0 100% 0);
+    visibility: hidden;
+  }
 }
 @keyframes page-in {
   from {
@@ -376,6 +441,73 @@ html.light .aurora {
   animation: page-in 0.4s ease-out;
 }
 
+/* Hero : prénom en contour */
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--ink);
+}
+@media (max-width: 768px) {
+  .text-outline {
+    -webkit-text-stroke-width: 1.5px;
+  }
+}
+/* Hero : le portrait se fond dans la carte (bas et côtés) */
+.portrait-fade {
+  /* Intersection d'un fondu vertical et d'un fondu radial : aucun bord visible */
+  mask-image:
+    linear-gradient(to bottom, transparent 0%, black 22%, black 62%, transparent 96%),
+    radial-gradient(ellipse 50% 70% at 50% 42%, black 45%, transparent 75%);
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0%, black 22%, black 62%, transparent 96%),
+    radial-gradient(ellipse 50% 70% at 50% 42%, black 45%, transparent 75%);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.animate-spin-slow {
+  animation: spin-slow 16s linear infinite;
+}
+
+/* Barre de progression du paquet de cartes */
+@keyframes deck-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.deck-progress {
+  transform: scaleX(0);
+  animation: deck-progress linear forwards;
+}
+
+/* Apparitions au scroll (<Reveal /> + <RevealObserver />) */
+html.js [data-reveal]:not([data-revealed]) {
+  opacity: 0;
+  transform: translateY(18px);
+}
+[data-reveal] {
+  transition:
+    opacity 0.8s var(--ease-premium),
+    transform 0.8s var(--ease-premium);
+  transition-delay: var(--rd, 0s);
+}
+
+/* Curseur de l'icône « m_ » */
+.brand-cursor {
+  animation: brand-blink 1.1s steps(1, end) infinite;
+}
+@keyframes brand-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
 /* Défilement infini */
 @keyframes marquee {
   to {
@@ -384,6 +516,17 @@ html.light .aurora {
 }
 .animate-marquee {
   animation: marquee 40s linear infinite;
+}
+@keyframes marquee-reverse {
+  from {
+    transform: translateX(-50%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+.animate-marquee-reverse {
+  animation: marquee-reverse 46s linear infinite;
 }
 .mask-x {
   mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
@@ -479,5 +622,11 @@ html.light .aurora {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+  .loader {
+    display: none;
+  }
+  html[data-loader="on"] {
+    --intro: 0s;
   }
 }

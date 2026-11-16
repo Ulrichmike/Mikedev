@@ -9,13 +9,33 @@ import {
   useEffect,
 } from "react";
 import { useRouter } from "next/navigation";
+import dynamic from "next/dynamic";
 
 import { initialProfile } from "@/data/portfolioData";
+import { scrollToId } from "@/lib/smooth-scroll";
 import type { UserProfile } from "@/types";
 
-import { InteractiveTerminal } from "@/components/InteractiveTerminal";
-import { ResumeModal } from "@/components/ResumeModal";
-import { CommandPaletteModal } from "@/components/CommandPaletteModal";
+// Fenêtres chargées à la demande : leur code n'alourdit pas le démarrage du site
+const InteractiveTerminal = dynamic(
+  () =>
+    import("@/components/InteractiveTerminal").then(
+      (m) => m.InteractiveTerminal,
+    ),
+  { ssr: false },
+);
+const ResumeModal = dynamic(
+  () => import("@/components/ResumeModal").then((m) => m.ResumeModal),
+  {
+    ssr: false,
+  },
+);
+const CommandPaletteModal = dynamic(
+  () =>
+    import("@/components/CommandPaletteModal").then(
+      (m) => m.CommandPaletteModal,
+    ),
+  { ssr: false },
+);
 
 /* ============================================================
  * TYPES
@@ -47,15 +67,15 @@ export function ModalProvider({ children }: { children: React.ReactNode }) {
   const profile = initialProfile;
   const router = useRouter();
 
-  const scrollToSection = useCallback((sectionId: string) => {
-    const el = document.getElementById(sectionId);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
-    } else {
-      // Section absente (page projet) → retour à l'accueil sur l'ancre
-      router.push(`/#${sectionId}`);
-    }
-  }, [router]);
+  const scrollToSection = useCallback(
+    (sectionId: string) => {
+      if (!scrollToId(sectionId)) {
+        // Section absente (page projet) → retour à l'accueil sur l'ancre
+        router.push(`/#${sectionId}`);
+      }
+    },
+    [router],
+  );
 
   const openModal = useCallback((name: ModalName) => setActiveModal(name), []);
   const closeModal = useCallback(() => setActiveModal(null), []);
@@ -94,34 +114,35 @@ export function ModalProvider({ children }: { children: React.ReactNode }) {
     <ModalContext.Provider value={contextValue}>
       {children}
 
-      <InteractiveTerminal
-        isOpen={activeModal === "terminal"}
-        onClose={closeModal}
-        profile={profile}
-        onOpenBooking={() => {
-          closeModal();
-          scrollToSection("contact");
-        }}
-      />
+      {activeModal === "terminal" && (
+        <InteractiveTerminal
+          isOpen
+          onClose={closeModal}
+          profile={profile}
+          onOpenBooking={() => {
+            closeModal();
+            scrollToSection("contact");
+          }}
+        />
+      )}
 
-      <ResumeModal
-        isOpen={activeModal === "resume"}
-        onClose={closeModal}
-        profile={profile}
-      />
+      {activeModal === "resume" && (
+        <ResumeModal isOpen onClose={closeModal} profile={profile} />
+      )}
 
-      <CommandPaletteModal
-        isOpen={activeModal === "commandPalette"}
-        onClose={closeModal}
-        profile={profile}
-        onOpenBooking={() => {
-          closeModal();
-          scrollToSection("contact");
-        }}
-        onOpenTerminal={() => openModal("terminal")}
-        onOpenResume={() => openModal("resume")}
-      />
-
+      {activeModal === "commandPalette" && (
+        <CommandPaletteModal
+          isOpen
+          onClose={closeModal}
+          profile={profile}
+          onOpenBooking={() => {
+            closeModal();
+            scrollToSection("contact");
+          }}
+          onOpenTerminal={() => openModal("terminal")}
+          onOpenResume={() => openModal("resume")}
+        />
+      )}
     </ModalContext.Provider>
   );
 }

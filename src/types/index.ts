@@ -81,6 +81,8 @@ export interface Project {
   name: string;
   /** Positionnement en une ligne, ex. "Event Management SaaS" */
   positioning: string;
+  /** Une phrase simple, sans jargon (cartes de la page d'accueil) */
+  short: string;
   summary: string;
   tags: string[];
   /** Poids dans le storytelling */
@@ -94,6 +96,8 @@ export interface Project {
   year?: string;
   status?: ProjectStatus;
   url?: string;
+  /** Libellé du lien quand ce n'est pas un site (ex. « Voir la page Facebook ») */
+  urlLabel?: string;
   role?: string[];
   stack?: string[];
   audience?: string;

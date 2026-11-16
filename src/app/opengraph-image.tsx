@@ -1,4 +1,6 @@
 import { ImageResponse } from "next/og";
+import { BRAND } from "@/lib/brand";
+import { OgMark } from "@/lib/og-mark";
 import { join } from "node:path";
 import { readFile } from "node:fs/promises";
 
@@ -46,25 +48,15 @@ export default function Image() {
 
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, width: 760 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-            <div
-              style={{
-                width: 64,
-                height: 64,
-                borderRadius: 16,
-                background: "#ffb020",
-                color: "#140d00",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: 28,
-                fontWeight: 700,
-              }}
-            >
-              MW
-            </div>
+            <OgMark size={64} />
             <div style={{ display: "flex", flexDirection: "column" }}>
-              <span style={{ fontSize: 30, fontWeight: 700 }}>{p.name}</span>
-              <span style={{ fontSize: 22, color: "#a1a1aa" }}>{p.title}</span>
+              <span style={{ fontSize: 30, fontWeight: 700, display: "flex" }}>
+                <span>{BRAND.handle}</span>
+                <span style={{ color: "#ffb020" }}>{BRAND.tld}</span>
+              </span>
+              <span style={{ fontSize: 22, color: "#a1a1aa" }}>
+                {`${p.name} · ${p.title}`}
+              </span>
             </div>
           </div>
 

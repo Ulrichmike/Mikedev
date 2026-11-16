@@ -69,7 +69,9 @@ export function Gallery({ project }: { project: Project }) {
                   alt={`${project.name} — ${v.caption}`}
                   fill
                   sizes="(max-width: 768px) 100vw, 50vw"
-                  className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
+                  className={`${
+                    v.kind === "brand" ? "object-contain bg-[#0b0b0d]" : "object-cover object-top"
+                  } transition-transform duration-700 group-hover:scale-[1.03]`}
                 />
               </div>
               <p className="border-t border-line px-4 py-3 text-sm text-muted">{v.caption}</p>
@@ -125,6 +127,7 @@ export function Gallery({ project }: { project: Project }) {
                 role="dialog"
                 aria-modal="true"
                 aria-label={ready[index].caption}
+                data-lenis-prevent
                 className="fixed inset-0 z-[90] flex items-center justify-center bg-black/90 p-4 backdrop-blur-md sm:p-10"
               >
                 <motion.div

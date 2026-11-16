@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { BrandMark, Wordmark } from "@/components/ui/Brand";
 import { motion, AnimatePresence } from "motion/react";
 import { Menu, Moon, Sun, X } from "lucide-react";
 
@@ -13,8 +14,8 @@ import type { UserProfile } from "@/types";
 
 export const NAV_ITEMS = [
   { id: "projets", label: "Projets" },
+  { id: "configurateur", label: "Votre projet" },
   { id: "services", label: "Services" },
-  { id: "approche", label: "Approche" },
   { id: "a-propos", label: "À propos" },
 ] as const;
 
@@ -35,10 +36,6 @@ export function Header({ profile }: { profile: UserProfile }) {
     };
   }, [menuOpen]);
 
-  const initials = profile.name
-    .split(" ")
-    .map((n) => n[0])
-    .join("");
 
   return (
     <>
@@ -51,10 +48,8 @@ export function Header({ profile }: { profile: UserProfile }) {
           }`}
         >
           <Link href="/#top" onClick={() => setMenuOpen(false)} className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-sm font-bold text-accent-fg transition-transform duration-500 hover:rotate-[-10deg] hover:scale-110">
-              {initials}
-            </span>
-            <span className="hidden text-sm font-semibold sm:block">{profile.name}</span>
+            <BrandMark size={36} blink className="transition-transform duration-500 hover:rotate-[-8deg] hover:scale-110" />
+            <Wordmark className="text-[15px]" />
           </Link>
 
           <nav
@@ -118,6 +113,7 @@ export function Header({ profile }: { profile: UserProfile }) {
         {menuOpen && (
           <motion.div
             id="mobile-menu"
+            data-lenis-prevent
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

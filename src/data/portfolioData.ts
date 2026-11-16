@@ -24,7 +24,7 @@ export const initialProfile: UserProfile = {
     "Je construis des produits pour ces problèmes-là : concrets, proches, et souvent ignorés par des outils pensés ailleurs.",
   ],
   bio: [
-    "Basé à Douala, je travaille à la croisée du produit, du design et de l'ingénierie. Mon point de départ n'est jamais la technologie, mais le problème : qui le rencontre, pourquoi il compte, et ce qui empêche aujourd'hui de le résoudre.",
+    "Basé à Douala, je conçois et développe des produits numériques, du design à la mise en ligne. Je pars toujours du problème, jamais de la technologie.",
     "J'ai construit des plateformes très différentes — un SaaS événementiel multi-modules, une plateforme d'apprentissage par abonnement, des expériences e-commerce, une application de mobilité communautaire. Cette diversité me permet d'aborder chaque projet avec une vision produit complète.",
   ],
   philosophy:

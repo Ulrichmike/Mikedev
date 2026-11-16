@@ -29,7 +29,6 @@ export function ServicesSection() {
         <SectionHeading
           label="Ce que je construis"
           title="Des problèmes résolus, pas juste du code."
-          intro="Je prends en charge un besoin de bout en bout : stratégie, design, développement et mise en ligne."
         />
 
         <motion.div
@@ -51,14 +50,6 @@ export function ServicesSection() {
                 <div className="flex flex-1 flex-col p-6 md:p-7">
                   <h3 className="text-xl font-semibold tracking-[-0.02em]">{s.title}</h3>
                   <p className="mt-2 text-muted">{s.description}</p>
-
-                  <ul className="mt-5 flex flex-wrap gap-1.5">
-                    {s.deliverables.map((d) => (
-                      <li key={d} className="rounded-lg border border-line bg-canvas/50 px-2.5 py-1 text-xs text-muted">
-                        {d}
-                      </li>
-                    ))}
-                  </ul>
 
                   <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-6 text-sm">
                     <span className="text-muted">Preuve :</span>
