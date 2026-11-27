@@ -63,5 +63,18 @@ npm run dev      # développement
 npm run build    # build de production
 npm run start    # serveur de production (après build)
 npm run lint     # vérification du code
+npm test         # tests automatisés
 npm run capture  # captures des sites des projets
 ```
+
+## Qualité et CI
+
+Le dépôt contient une workflow GitHub Actions qui exécute le lint, les tests et le build sur chaque push vers `main`/`master` et sur chaque pull request.
+
+Avant un déploiement :
+
+1. Configurez `NEXT_PUBLIC_SITE_URL` avec l’URL publique finale.
+2. Vérifiez et configurez `RESEND_API_KEY`, `CONTACT_FROM_EMAIL` et `CONTACT_TO_EMAIL` sur l’hébergeur.
+3. Vérifiez l’URL LinkedIn dans `src/data/portfolioData.ts`.
+4. Ajoutez les témoignages réels dans `testimonialsData` uniquement lorsqu’ils sont vérifiables.
+5. Ajoutez les périodes réelles du parcours dans `journeySteps`.

@@ -58,11 +58,11 @@ export function BrowserFrame({
 export function PhoneFrame({ src, alt, className = "", sizes = "240px", preload }: FrameProps) {
   return (
     <div
-      className={`rounded-[2.2rem] border border-white/15 bg-[#0d0d10] p-[7px] shadow-[0_30px_70px_-15px_rgba(0,0,0,0.8)] ${className}`}
+      className={`relative aspect-[9/19] rounded-[1.7rem] border border-white/20 bg-[#0d0d10] p-[5px] shadow-[0_18px_40px_-14px_rgba(0,0,0,0.75)] sm:rounded-[2rem] sm:p-[6px] ${className}`}
     >
-      <div className="relative aspect-[9/19] overflow-hidden rounded-[1.75rem] bg-black">
+      <div className="relative h-full overflow-hidden rounded-[1.35rem] bg-black sm:rounded-[1.6rem]">
         <Image src={src} alt={alt} fill sizes={sizes} preload={preload} className="object-cover object-top" />
-        <span className="absolute left-1/2 top-2 h-[18px] w-[34%] -translate-x-1/2 rounded-full bg-black" />
+        <span aria-hidden="true" className="absolute left-1/2 top-1.5 h-3 w-[32%] -translate-x-1/2 rounded-full bg-black sm:top-2 sm:h-4" />
       </div>
     </div>
   );

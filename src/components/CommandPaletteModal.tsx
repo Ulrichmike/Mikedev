@@ -193,7 +193,7 @@ export function CommandPaletteModal({
     {
       id: "act-resume",
       category: "Actions & Profil",
-      title: "Consulter & Télécharger le CV (PDF)",
+      title: "Consulter & imprimer le CV (PDF)",
       subtitle: "Dossier de compétences complet format A4 prêt à imprimer",
       icon: FileText,
       action: () => {

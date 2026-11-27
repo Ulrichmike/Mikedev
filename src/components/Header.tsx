@@ -43,7 +43,7 @@ export function Header({ profile }: { profile: UserProfile }) {
         <div
           className={`mx-auto flex max-w-6xl items-center justify-between rounded-2xl border px-3 py-2 transition-all duration-500 ${
             scrolled || menuOpen
-              ? "border-line bg-canvas/70 shadow-2xl shadow-black/20 backdrop-blur-xl"
+              ? "border-line bg-canvas/95 shadow-xl shadow-black/10"
               : "border-transparent"
           }`}
         >

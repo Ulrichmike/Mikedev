@@ -174,7 +174,7 @@ function ProjectCard({
                     <PhoneFrame
                       src={mobile}
                       alt={`${project.name} sur mobile`}
-                      className="absolute -bottom-4 -right-2 w-[26%] transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] [transform:translateZ(40px)] group-hover:-translate-y-5 group-hover:rotate-[-3deg] md:-right-4"
+                      className="absolute bottom-3 right-3 z-10 w-[22%] max-w-36 min-w-24 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-2 group-hover:rotate-[-2deg] md:bottom-4 md:right-4"
                     />
                   )}
                 </>

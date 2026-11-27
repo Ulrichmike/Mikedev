@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 
 import { initialProfile } from "@/data/portfolioData";
+import { PROJECT_TYPES } from "@/lib/events";
 
 // Configurable sans toucher au code (voir .env.example)
 const TO_EMAIL = process.env.CONTACT_TO_EMAIL ?? initialProfile.email;
@@ -32,6 +33,16 @@ function isRateLimited(ip: string) {
 }
 
 export async function POST(req: Request) {
+  const contentType = req.headers.get("content-type") ?? "";
+  if (!contentType.toLowerCase().includes("application/json")) {
+    return NextResponse.json({ error: "Content-Type invalide" }, { status: 415 });
+  }
+
+  const contentLength = Number(req.headers.get("content-length") ?? 0);
+  if (contentLength > 16_000) {
+    return NextResponse.json({ error: "Requête trop volumineuse" }, { status: 413 });
+  }
+
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   if (isRateLimited(ip)) {
     return NextResponse.json(
@@ -55,7 +66,9 @@ export async function POST(req: Request) {
   const name = clean(body.name, 120);
   const email = clean(body.email, 200);
   const message = clean(body.message, 5000);
-  const projectType = clean(body.projectType, 40) || "Non précisé";
+  const projectType = (PROJECT_TYPES as readonly string[]).includes(clean(body.projectType, 40))
+    ? clean(body.projectType, 40)
+    : "Non précisé";
 
   if (!name || !EMAIL_RE.test(email)) {
     return NextResponse.json({ error: "Nom ou email invalide" }, { status: 400 });

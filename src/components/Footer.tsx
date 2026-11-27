@@ -13,6 +13,7 @@ const NAV = [
   { href: "/#services", label: "Services" },
   { href: "/#a-propos", label: "À propos" },
   { href: "/#contact", label: "Contact" },
+  { href: "/confidentialite", label: "Confidentialité" },
 ];
 
 export function Footer({ profile }: { profile: UserProfile }) {

@@ -59,6 +59,7 @@ export function BookingContactSection({ profile }: { profile: UserProfile }) {
           name,
           email,
           projectType,
+          contactPreference: pref,
           message: `Préférence de contact : ${pref}\n\n${message}`,
           website,
         }),
@@ -92,7 +93,7 @@ export function BookingContactSection({ profile }: { profile: UserProfile }) {
           {/* Halo */}
           <div
             aria-hidden="true"
-            className="animate-glow pointer-events-none absolute -top-40 left-1/2 h-[480px] w-[800px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--accent-color)_28%,transparent),transparent)] blur-2xl"
+            className="animate-glow pointer-events-none absolute -top-40 left-1/2 h-[480px] w-[800px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--accent-color)_28%,transparent),transparent)] blur-xl"
           />
 
           <div className="relative grid grid-cols-1 gap-10 p-6 md:p-12 lg:grid-cols-[1fr_1.1fr]">

@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "capture": "node scripts/capture-projects.mjs"
   },
   "dependencies": {
@@ -14,7 +16,7 @@
     "lenis": "^1.3.27",
     "lucide-react": "^1.47.0",
     "motion": "^13.4.0",
-    "next": "16.3.3",
+    "next": "^16.4.6",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "resend": "^6.29.0",
@@ -22,14 +24,16 @@
     "simple-icons": "^16.38.0"
   },
   "devDependencies": {
+    "@rolldown/binding-win32-x64-msvc": "^1.3.3",
     "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
+    "@types/node": "^24.19.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.3.3",
+    "eslint-config-next": "^16.4.6",
     "playwright-core": "^1.65.0",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

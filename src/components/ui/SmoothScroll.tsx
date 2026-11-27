@@ -15,8 +15,14 @@ import { scrollToId, setLenis } from "@/lib/smooth-scroll";
 export function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia("(pointer: fine) and (hover: hover)").matches) return;
 
-    const instance = new Lenis({ lerp: 0.13, wheelMultiplier: 1.05, autoRaf: true });
+    const instance = new Lenis({
+      lerp: 0.2,
+      wheelMultiplier: 1,
+      syncTouch: false,
+      autoRaf: true,
+    });
     setLenis(instance);
 
     // Intercepte les liens d'ancre vers la page courante, avant Next/Link

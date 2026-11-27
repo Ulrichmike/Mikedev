@@ -198,6 +198,7 @@ body {
  * ARRIÈRE-PLAN GLOBAL (<Background />)
  * ============================================================ */
 .bg-stage {
+  contain: strict;
   --cx: 50vw;
   --cy: 30vh;
   --on: 0;
@@ -308,14 +309,14 @@ html.light .aurora {
   height: auto;
   transform: translateY(0);
   transition:
-    top 7s cubic-bezier(0.45, 0, 0.25, 1),
-    transform 7s cubic-bezier(0.45, 0, 0.25, 1);
+    top 5.5s cubic-bezier(0.45, 0, 0.25, 1),
+    transform 5.5s cubic-bezier(0.45, 0, 0.25, 1);
 }
 .group:hover .scroll-shot,
 .scroll-shot-host:hover .scroll-shot {
   top: 100%;
   transform: translateY(-100%);
-  transition-duration: 9s;
+  transition-duration: 6.5s;
 }
 
 /* Texte éclairé par le curseur (signature du footer) */
@@ -357,12 +358,12 @@ html.light .aurora {
 .reveal-word {
   display: inline-block;
   transform: translateY(110%);
-  animation: word-up 0.8s var(--ease-premium) forwards;
+  animation: word-up 0.55s var(--ease-premium) forwards;
   animation-delay: calc(var(--d, 0s) + var(--intro, 0s));
 }
 .fade-up {
   opacity: 0;
-  animation: fade-up 0.7s var(--ease-premium) forwards;
+  animation: fade-up 0.55s var(--ease-premium) forwards;
   animation-delay: calc(var(--d, 0s) + var(--intro, 0s));
 }
 
@@ -370,7 +371,7 @@ html.light .aurora {
  * ÉCRAN DE CHARGEMENT (<Loader />)
  * ============================================================ */
 html[data-loader="on"] {
-  --intro: 0.85s; /* les animations du hero attendent le lever du rideau */
+  --intro: 0.55s; /* court délai au premier affichage, sans ralentir la navigation */
 }
 html:not([data-loader="on"]) .loader {
   display: none;
@@ -383,7 +384,7 @@ html:not([data-loader="on"]) .loader {
   place-items: center;
   background: var(--paper);
   pointer-events: none;
-  animation: loader-out 0.6s cubic-bezier(0.76, 0, 0.24, 1) 0.7s forwards;
+  animation: loader-out 0.4s cubic-bezier(0.76, 0, 0.24, 1) 0.45s forwards;
 }
 .loader-mark {
   opacity: 0;
@@ -410,7 +411,7 @@ html:not([data-loader="on"]) .loader {
   box-shadow: 0 0 16px var(--accent-color);
   transform: scaleX(0);
   transform-origin: left;
-  animation: loader-bar 0.7s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  animation: loader-bar 0.45s cubic-bezier(0.65, 0, 0.35, 1) forwards;
 }
 @keyframes loader-mark {
   to {
@@ -438,7 +439,7 @@ html:not([data-loader="on"]) .loader {
   }
 }
 .page-in {
-  animation: page-in 0.4s ease-out;
+  animation: page-in 0.25s ease-out;
 }
 
 /* Hero : prénom en contour */
@@ -489,12 +490,12 @@ html:not([data-loader="on"]) .loader {
 /* Apparitions au scroll (<Reveal /> + <RevealObserver />) */
 html.js [data-reveal]:not([data-revealed]) {
   opacity: 0;
-  transform: translateY(18px);
+  transform: translateY(12px);
 }
 [data-reveal] {
   transition:
-    opacity 0.8s var(--ease-premium),
-    transform 0.8s var(--ease-premium);
+    opacity 0.55s var(--ease-premium),
+    transform 0.55s var(--ease-premium);
   transition-delay: var(--rd, 0s);
 }
 
@@ -515,7 +516,7 @@ html.js [data-reveal]:not([data-revealed]) {
   }
 }
 .animate-marquee {
-  animation: marquee 40s linear infinite;
+  animation: marquee 32s linear infinite;
 }
 @keyframes marquee-reverse {
   from {
@@ -526,7 +527,7 @@ html.js [data-reveal]:not([data-revealed]) {
   }
 }
 .animate-marquee-reverse {
-  animation: marquee-reverse 46s linear infinite;
+  animation: marquee-reverse 38s linear infinite;
 }
 .mask-x {
   mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
@@ -607,6 +608,31 @@ html.js [data-reveal]:not([data-revealed]) {
   .no-print,
   .bg-noise::after {
     display: none !important;
+  }
+}
+
+/* ============================================================
+ * OPTIMISATIONS MOBILES
+ * ============================================================ */
+@media (max-width: 767px), (pointer: coarse) {
+  .aurora,
+  .bg-grid-torch,
+  .cursor-glow {
+    display: none;
+  }
+
+  .loader {
+    animation-duration: 0.35s;
+  }
+
+  [data-reveal] {
+    transition-duration: 0.4s;
+  }
+
+  .backdrop-blur,
+  .backdrop-blur-md,
+  .backdrop-blur-xl {
+    backdrop-filter: none;
   }
 }
 

@@ -45,7 +45,7 @@ export function Hero({ profile }: { profile: UserProfile }) {
   const portraitScale = useTransform(scrollYProgress, [0, 1], [1, 0.92]);
 
   const onMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (reduce) return;
+    if (reduce || !window.matchMedia("(pointer: fine)").matches) return;
     const r = e.currentTarget.getBoundingClientRect();
     mx.set((e.clientX - r.left) / r.width - 0.5);
     my.set((e.clientY - r.top) / r.height - 0.5);
